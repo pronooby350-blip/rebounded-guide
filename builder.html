@@ -15,7 +15,7 @@
   <div class="wrap nav-in">
     <a class="logo" href="index.html"><img src="logo.svg" alt="" class="mark">REBOUNDED</a>
     <nav>
-      <a href="index.html" class="ext">Abilities</a>
+      <a href="lessons.html" class="ext">Lessons</a>
       <a href="characters.html" class="ext">Characters</a>
       <a href="#style">Style</a>
       <a href="#moves">Moves</a>
@@ -27,7 +27,7 @@
 
 <main id="top">
 
-<section class="hero wrap pitch">
+<section class="hero wrap pitch" data-art="images/flow.webp">
   <div class="hero-text">
     <p class="label">Tool — Gameplay builder</p>
     <h1>Type it.<br>Paste it.<br>Play it.</h1>
@@ -56,13 +56,25 @@
     </label>
     <label>Flow name <small>text on the flow bar</small><input id="s-flowname" value="Monster Awakening" maxlength="40"></label>
   </div>
+  <div class="tip reveal">
+    <b>Tip</b>
+    <p>The style name becomes the folder name and the chat command. <code>Bachira</code> → type <code>;bachira</code> in game. Letters, numbers and _ only.</p>
+  </div>
 </section>
 
 <!-- MOVES -->
 <section id="moves" class="wrap block">
   <p class="label reveal">02 — Moves</p>
   <h2 class="reveal">The kit</h2>
-  <p class="reveal">Up to four moves. Each gets its own key, behaviour, numbers and effects.</p>
+  <p class="reveal">Up to four moves. Each gets its own key, behaviour, numbers and effects. The box under each move explains what its type does and which <code>ctx</code> helpers it uses, straight from the <a class="ul" href="lessons.html">lessons</a>.</p>
+  <div class="types reveal">
+    <div><b>Dash</b><span>Pushes you forward. <code>ctx.Dash</code></span></div>
+    <div><b>Steal</b><span>Lunge + take the ball from whoever is in the tackle hitbox. <code>ctx.Steal</code></span></div>
+    <div><b>Dribble</b><span>Side-step with the ball, untackleable for 0.5s. <code>ctx.IFrames</code></span></div>
+    <div><b>Shot</b><span>Harder the higher you aim. Works off a loose ball nearby. <code>ctx.Shoot</code></span></div>
+    <div><b>Curve shot</b><span>Aims right, bends back left. <code>ShotMath.Curve</code></span></div>
+    <div><b>Custom</b><span>Empty <code>Run(ctx)</code> for your own code.</span></div>
+  </div>
   <div id="move-list"></div>
   <button class="btn ghost reveal" id="add-move">+ Add move</button>
 </section>
@@ -92,6 +104,7 @@
       <label>Animation id <small>optional</small><input class="m-anim" placeholder="rbxassetid://..." maxlength="40"></label>
       <label>Sound id <small>optional</small><input class="m-sound" placeholder="rbxassetid://..." maxlength="40"></label>
     </div>
+    <p class="m-explain"></p>
     <div class="vfx-row">
       <span class="label">VFX</span>
       <label class="chip"><input type="checkbox" value="Ball"><span>Ball</span></label>
@@ -116,6 +129,11 @@
     <label class="check"><input type="checkbox" id="f-iframe"> Can't be tackled in flow</label>
     <label>Aura colour <input type="color" id="f-color" value="#ffd23f"></label>
   </div>
+
+  <div class="tip reveal">
+    <b>Tip</b>
+    <p>Charge rate 1 fills the bar at normal speed. Above 1.3 the player gets flow very often, so pair it with a short duration.</p>
+  </div>
 </section>
 
 <!-- OUTPUT -->
@@ -135,6 +153,29 @@
   </div>
 </section>
 
+<!-- REFERENCE -->
+<section id="ref" class="wrap block">
+  <p class="label reveal">Reference</p>
+  <h2 class="reveal">Edit the code after</h2>
+  <p class="reveal">Every generated move is a normal <code>move</code> script. Open it in Studio and change anything. These are the tools it can use.</p>
+  <div class="table reveal">
+    <div><code>ctx.Player</code> / <code>ctx.Character</code> / <code>ctx.Root</code><span>who used it</span></div>
+    <div><code>ctx.Values.Speed</code><span>the numbers you set here</span></div>
+    <div><code>ctx.HasBall</code> / <code>ctx.BallFree</code> / <code>ctx.BallDistance</code><span>ball state</span></div>
+    <div><code>ctx.Aim</code> / <code>ctx.AimPoint</code><span>camera direction / point under the mouse</span></div>
+    <div><code>ctx.InFlow</code> / <code>ctx.Power</code><span>in flow / flow shot multiplier</span></div>
+    <div><code>ctx.Shoot(vel, curve?, gravity?)</code><span>fire the ball</span></div>
+    <div><code>ctx.Dash(dir, speed, time)</code><span>push yourself</span></div>
+    <div><code>ctx.IFrames(seconds)</code><span>can't be tackled</span></div>
+    <div><code>ctx.Steal(shape?, window?, stun?)</code><span>take the ball from the holder</span></div>
+    <div><code>return true / false</code><span>used (cooldown starts) / cancelled</span></div>
+  </div>
+  <div class="tip reveal">
+    <b>Tip</b>
+    <p>Want to understand every line? Each move type has its own lesson with a step-by-step process and a task: <a class="ul" href="lessons.html#dash">dash</a>, <a class="ul" href="lessons.html#steal">steal</a>, <a class="ul" href="lessons.html#dribble">dribble</a>, <a class="ul" href="lessons.html#shot">shot</a>.</p>
+  </div>
+</section>
+
 <!-- PASTE -->
 <section id="paste" class="wrap block">
   <p class="label reveal">05 — In Studio</p>
@@ -144,6 +185,10 @@
     <div class="step reveal"><span>2</span><h3>Paste</h3><p>Paste the Studio script into the bar and press <b>Enter</b>.</p></div>
     <div class="step reveal"><span>3</span><h3>Check</h3><p>Output says <code>Built Bachira</code>. The folder is in <code>BLFramework › Characters</code>.</p></div>
     <div class="step reveal"><span>4</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys.</p></div>
+  </div>
+  <div class="tip reveal">
+    <b>Not working?</b>
+    <p>Red text in Output? Make sure <code>BLFramework.Templates</code> still exists, the script uses it. Move does nothing? Check you have the ball for dribbles and shots, and that no other move uses the same key.</p>
   </div>
   <div class="note reveal">
     <p class="label">Good to know</p>
@@ -157,7 +202,7 @@
   <div class="wrap foot-in">
     <div>
       <p class="logo"><img src="logo.svg" alt="" class="mark">REBOUNDED</p>
-      <p class="small"><a href="index.html">Abilities</a> · <a href="characters.html">Characters</a> · Builder</p>
+      <p class="small"><a href="lessons.html">Lessons</a> · <a href="characters.html">Characters</a> · Builder</p>
     </div>
     <div>
       <p class="label">Credits</p>

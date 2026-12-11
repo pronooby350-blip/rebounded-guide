@@ -3,391 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rebounded — Ability Guide</title>
+<title>Rebounded — Framework Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="logo" href="#top"><img src="logo.svg" alt="" class="mark">REBOUNDED</a>
+    <a class="logo" href="index.html"><img src="logo.svg" alt="" class="mark">REBOUNDED</a>
     <nav>
-      <a href="#how">How it works</a>
-      <a href="#dash">Dash</a>
-      <a href="#steal">Steal</a>
-      <a href="#dribble">Dribble</a>
-      <a href="#flow">Flow</a>
-      <a href="#shot">Shot</a>
-      <a href="#builder">Builder</a>
+      <a href="lessons.html" class="ext">Lessons</a>
+      <a href="builder.html" class="ext">Builder</a>
       <a href="characters.html" class="ext">Characters</a>
-      <a href="builder.html" class="ext">Builder &rarr;</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-<section class="hero wrap pitch">
-  <div class="hero-text">
-    <p class="label">A Blue Lock framework for Roblox</p>
-    <h1>Build your<br>own abilities.</h1>
-    <p class="lead">Short lessons. One ability each. Read the process, copy the code, then do the task on your own.</p>
-    <a class="btn" href="#how">Start the guide</a>
-  </div>
-  <div class="hero-card">
-    <div class="card-top"><span class="label">Lessons</span><span class="label" id="progress-text">0 / 5 tasks done</span></div>
-    <div class="progress"><i id="progress-bar"></i></div>
-    <ol class="toc">
-      <li><a href="#dash"><span>01</span>Dash skill</a></li>
-      <li><a href="#steal"><span>02</span>Steal skill</a></li>
-      <li><a href="#dribble"><span>03</span>Dribble move</a></li>
-      <li><a href="#flow"><span>04</span>Flow</a></li>
-      <li><a href="#shot"><span>05</span>Shot skill</a></li>
-    </ol>
-  </div>
+<section class="home-hero wrap">
+  <div class="home-bg" style="background-image:url('images/team.webp')"></div>
+  <p class="label reveal">A Blue Lock framework for Roblox</p>
+  <h1 class="reveal">Pick where<br>to start.</h1>
+  <p class="lead reveal">Learn to code your own abilities, build a full character without code, or design a roster that plays well together.</p>
+</section>
+
+<section class="wrap pick">
+  <a class="pcard reveal" href="lessons.html">
+    <div class="pcard-img" style="background-image:url('images/isagi.avif')"></div>
+    <div class="pcard-body">
+      <div class="pcard-top"><span class="label">01</span><span class="label">5 lessons · 5 tasks</span></div>
+      <h2>Ability lessons</h2>
+      <p>Teach yourself to code moves: dash, steal, dribble, shot and flow. Each lesson has a process, the code and a task.</p>
+      <span class="pcard-go">Start learning <i>&rarr;</i></span>
+    </div>
+  </a>
+
+  <a class="pcard reveal" href="builder.html">
+    <div class="pcard-img" style="background-image:url('images/flow.webp')"></div>
+    <div class="pcard-body">
+      <div class="pcard-top"><span class="label">02</span><span class="label">No code needed</span></div>
+      <h2>Gameplay builder</h2>
+      <p>Type a style, its moves, VFX and flow. Get one script, paste it in Studio, and the whole character is built.</p>
+      <span class="pcard-go">Open builder <i>&rarr;</i></span>
+    </div>
+  </a>
+
+  <a class="pcard reveal" href="characters.html">
+    <div class="pcard-img" style="background-image:url('images/ego.webp'); background-position: center 20%"></div>
+    <div class="pcard-body">
+      <div class="pcard-top"><span class="label">03</span><span class="label">Design + balance</span></div>
+      <h2>Character guide</h2>
+      <p>Plan a kit, pick a flow, add animations and VFX, balance the numbers and get it ready to ship.</p>
+      <span class="pcard-go">Read guide <i>&rarr;</i></span>
+    </div>
+  </a>
 </section>
 
 <div class="marquee" aria-hidden="true">
   <div class="track">
-    <span>DASH</span><i></i><span class="o">STEAL</span><i></i><span>DRIBBLE</span><i></i><span class="o">FLOW</span><i></i>
-    <span>DASH</span><i></i><span class="o">STEAL</span><i></i><span>DRIBBLE</span><i></i><span class="o">FLOW</span><i></i>
+    <span>LEARN</span><i></i><span class="o">BUILD</span><i></i><span>DESIGN</span><i></i><span class="o">PLAY</span><i></i>
+    <span>LEARN</span><i></i><span class="o">BUILD</span><i></i><span>DESIGN</span><i></i><span class="o">PLAY</span><i></i>
   </div>
 </div>
 
-<!-- HOW IT WORKS -->
-<section id="how" class="wrap block">
-  <p class="label reveal">00 — Basics</p>
-  <h2 class="reveal">How an ability works</h2>
-  <p class="reveal">Every ability is a folder. The framework reads the folder, so you never touch the main scripts.</p>
-
-  <div class="folder reveal">
-<pre>Characters/
-└─ Isagi/
-   └─ Moves/
-      └─ <b>MyMove</b>/
-         ├─ Values/      numbers: Keybind, Cooldown, Speed…
-         ├─ Animation    your animation id
-         ├─ SFX/         a Sound (plays on use)
-         ├─ VFX/         particles (Ball, RightLeg, HRP…)
-         └─ move         the script that does the thing</pre>
-  </div>
-
+<section class="wrap block">
+  <p class="label reveal">Before you start</p>
+  <h2 class="reveal">Quick setup</h2>
   <div class="steps">
-    <div class="step reveal"><span>1</span><h3>Copy</h3><p>Duplicate <code>Templates/_TemplateMove</code> into a character's <code>Moves</code> folder.</p></div>
-    <div class="step reveal"><span>2</span><h3>Name</h3><p>Rename it. Set <code>Values/Keybind</code> to 1, 2, 3 or 4.</p></div>
-    <div class="step reveal"><span>3</span><h3>Code</h3><p>Write <code>Run(ctx)</code> in the <code>move</code> script. Return <code>true</code> if it worked.</p></div>
-    <div class="step reveal"><span>4</span><h3>Test</h3><p>Play, type <code>;ball</code> and <code>;debug</code>, press your key.</p></div>
+    <div class="step reveal"><span>1</span><h3>Turn on</h3><p>Set <code>ReplicatedStorage.BLFramework.Enabled</code> to <b>true</b>.</p></div>
+    <div class="step reveal"><span>2</span><h3>Turn off</h3><p>Disable <code>BallServer</code> and <code>BallClient</code> so there's only one ball.</p></div>
+    <div class="step reveal"><span>3</span><h3>Admin</h3><p>Make sure your UserId is in <code>ADMINS</code> so chat commands work.</p></div>
+    <div class="step reveal"><span>4</span><h3>Play</h3><p>Type <code>;isagi</code>, <code>;ball</code>, <code>;debug</code> and press 1.</p></div>
   </div>
-
-  <div class="note reveal">
-    <p class="label">Rule</p>
-    <p><code>return true</code> = the move happened (cooldown starts, animation and sound play). <code>return false</code> = cancelled, no cooldown used.</p>
-  </div>
-</section>
-
-<!-- DASH -->
-<section id="dash" class="wrap block lesson" data-art="images/dash.png">
-  <div class="lesson-head reveal">
-    <p class="label">01 — Lesson</p>
-    <h2>Dash skill</h2>
-    <p>A burst forward in the direction you face.</p>
-  </div>
-
-  <div class="cols">
-    <div class="reveal">
-      <h4 class="label">Process</h4>
-      <ol class="process">
-        <li>Copy the template move, call it <code>Burst</code>.</li>
-        <li>In <code>Values</code> add two NumberValues: <code>DashSpeed</code> = 90 and <code>DashTime</code> = 0.25.</li>
-        <li>Set <code>Keybind</code> = 3 and <code>Cooldown</code> = 4.</li>
-        <li>Get the flat forward direction from <code>ctx.Root</code>.</li>
-        <li>Call <code>ctx.Dash(direction, speed, time)</code>.</li>
-      </ol>
-    </div>
-    <div class="reveal">
-      <h4 class="label">move</h4>
-<pre class="code"><code>return {
-	Run = function(ctx)
-		local look = ctx.Root.CFrame.LookVector
-		local forward = Vector3.new(look.X, 0, look.Z).Unit
-
-		ctx.Dash(forward, ctx.Values.DashSpeed, ctx.Values.DashTime)
-		return true
-	end,
-}</code></pre>
-    </div>
-  </div>
-
-  <div class="task reveal">
-    <p class="label">Task</p>
-    <h3>Make a back-step</h3>
-    <p>Make a second move on key 4 that dashes <b>backwards</b> at half the speed.</p>
-    <details><summary>Hint</summary><p>Backwards is just <code>-forward</code>. Half speed: <code>ctx.Values.DashSpeed * 0.5</code>.</p></details>
-    <label class="done"><input type="checkbox" data-task="dash"><span>Mark task as done</span></label>
-  </div>
-</section>
-
-<!-- STEAL -->
-<section id="steal" class="wrap block lesson" data-art="images/steal.png">
-  <div class="lesson-head reveal">
-    <p class="label">02 — Lesson</p>
-    <h2>Steal skill</h2>
-    <p>Lunge forward and take the ball if the holder is in front of you, like a tackle.</p>
-  </div>
-
-  <div class="cols">
-    <div class="reveal">
-      <h4 class="label">Process</h4>
-      <ol class="process">
-        <li>Copy the template, call it <code>Snatch</code>.</li>
-        <li>Add Values: <code>LungeSpeed</code> = 70, <code>Stun</code> = 1.</li>
-        <li>Cancel if you already have the ball.</li>
-        <li>Lunge with <code>ctx.Dash</code>.</li>
-        <li>Call <code>ctx.Steal("Tackle", 0.35, stun)</code>. It checks the tackle hitbox for 0.35s and takes the ball if it hits.</li>
-      </ol>
-      <p class="small">Players mid-dribble have i-frames, so <code>Steal</code> misses them.</p>
-    </div>
-    <div class="reveal">
-      <h4 class="label">move</h4>
-<pre class="code"><code>return {
-	Run = function(ctx)
-		if ctx.HasBall then
-			return false
-		end
-
-		local look = ctx.Root.CFrame.LookVector
-		local forward = Vector3.new(look.X, 0, look.Z).Unit
-		ctx.Dash(forward, ctx.Values.LungeSpeed, 0.3)
-
-		local stole = ctx.Steal("Tackle", 0.35, ctx.Values.Stun)
-		if stole then
-			print(ctx.Player.Name, "stole the ball")
-		end
-		return true
-	end,
-}</code></pre>
-    </div>
-  </div>
-
-  <div class="task reveal">
-    <p class="label">Task</p>
-    <h3>A long-range steal</h3>
-    <p>Add a bigger hitbox called <code>LongTackle</code> and use it for this move. Check it with <code>;debug</code>.</p>
-    <details><summary>Hint</summary><p>In <code>Modules.Hitbox</code>, add <code>LongTackle = { size = Vector3.new(6, 4, 10), offset = CFrame.new(0, -1, -5) }</code> to <code>Hitbox.Shapes</code>, then call <code>ctx.Steal("LongTackle")</code>.</p></details>
-    <label class="done"><input type="checkbox" data-task="steal"><span>Mark task as done</span></label>
-  </div>
-</section>
-
-<!-- DRIBBLE -->
-<section id="dribble" class="wrap block lesson" data-art="images/dribble.png">
-  <div class="lesson-head reveal">
-    <p class="label">03 — Lesson</p>
-    <h2>Dribble move</h2>
-    <p>A quick side-step with the ball. You can't be tackled while it plays.</p>
-  </div>
-
-  <div class="cols">
-    <div class="reveal">
-      <h4 class="label">Process</h4>
-      <ol class="process">
-        <li>Copy the template, call it <code>Feint</code>.</li>
-        <li>Add Values: <code>Speed</code> = 60, <code>IFrames</code> = 0.5.</li>
-        <li>Cancel if you <b>don't</b> have the ball.</li>
-        <li>Turn on i-frames with <code>ctx.IFrames(seconds)</code>.</li>
-        <li>Dash left or right using <code>ctx.Root.CFrame.RightVector</code>.</li>
-      </ol>
-    </div>
-    <div class="reveal">
-      <h4 class="label">move</h4>
-<pre class="code"><code>return {
-	Run = function(ctx)
-		if not ctx.HasBall then
-			return false
-		end
-
-		local right = ctx.Root.CFrame.RightVector
-		local side = Vector3.new(right.X, 0, right.Z).Unit
-		if math.random() &lt; 0.5 then
-			side = -side
-		end
-
-		ctx.IFrames(ctx.Values.IFrames)
-		ctx.Dash(side, ctx.Values.Speed, 0.2)
-		return true
-	end,
-}</code></pre>
-    </div>
-  </div>
-
-  <div class="task reveal">
-    <p class="label">Task</p>
-    <h3>Feint into a shot</h3>
-    <p>After the side-step, wait 0.3 seconds and shoot toward where you aim.</p>
-    <details><summary>Hint</summary><p>Use <code>task.wait(0.3)</code>, then <code>ctx.Shoot(ctx.Aim * 140)</code>. Check <code>ctx.Ball.owner == ctx.Player</code> first. Someone may have taken it.</p></details>
-    <label class="done"><input type="checkbox" data-task="dribble"><span>Mark task as done</span></label>
-  </div>
-</section>
-
-<!-- FLOW -->
-<section id="flow" class="wrap block lesson" data-art="images/flow.png">
-  <div class="lesson-head reveal">
-    <p class="label">04 — Lesson</p>
-    <h2>Flow</h2>
-    <p>A timed power-up. The bar fills while you play. Press G when it's full.</p>
-  </div>
-
-  <div class="cols">
-    <div class="reveal">
-      <h4 class="label">Process</h4>
-      <ol class="process">
-        <li>Open your character's <code>Flow</code> folder.</li>
-        <li>Set the Values: <code>Duration</code>, <code>SpeedBonus</code>, <code>PowerMultiplier</code>, <code>ChargeRate</code>, <code>FOV</code>.</li>
-        <li>Add your animation, a Sound in <code>SFX</code>, particles in <code>VFX/Aura</code>.</li>
-        <li>Optional: custom code in the <code>flow</code> script.</li>
-        <li>Optional: a stronger move version in flow. Add a <code>FlowVariant</code> folder inside a move.</li>
-      </ol>
-    </div>
-    <div class="reveal">
-      <h4 class="label">Flow / flow</h4>
-<pre class="code"><code>return {
-	OnStart = function(ctx)
-		ctx.Character:SetAttribute("FlowAura", true)
-		ctx.Humanoid.JumpPower = 70
-	end,
-
-	OnEnd = function(ctx)
-		ctx.Character:SetAttribute("FlowAura", nil)
-		ctx.Humanoid.JumpPower = 50
-	end,
-}</code></pre>
-      <h4 class="label mt">Use it in a move</h4>
-<pre class="code"><code>if ctx.InFlow then
-	-- stronger version
-end
-ctx.Shoot(dir * speed * ctx.Power)</code></pre>
-    </div>
-  </div>
-
-  <div class="task reveal">
-    <p class="label">Task</p>
-    <h3>Flow-only dash</h3>
-    <p>Make your Burst dash go twice as far, but only while in flow.</p>
-    <details><summary>Hint</summary><p>Two ways: check <code>ctx.InFlow</code> in the move, or add <code>Burst/FlowVariant/Values/DashTime</code> = 0.5. The variant's Values override the normal ones automatically.</p></details>
-    <label class="done"><input type="checkbox" data-task="flow"><span>Mark task as done</span></label>
-  </div>
-</section>
-
-<!-- SHOT -->
-<section id="shot" class="wrap block lesson" data-art="images/shot.png">
-  <div class="lesson-head reveal">
-    <p class="label">05 — Lesson</p>
-    <h2>Shot skill</h2>
-    <p>A power shot that goes higher and harder the more you aim up. Works with the ball, or off a loose ball nearby.</p>
-  </div>
-
-  <div class="cols">
-    <div class="reveal">
-      <h4 class="label">Process</h4>
-      <ol class="process">
-        <li>Copy the template, call it <code>PowerShot</code>.</li>
-        <li>Values: <code>ShotSpeed</code> = 150, <code>Distance</code> = 20, <code>MinAngle</code> = 2, <code>MaxAngle</code> = 35.</li>
-        <li>Get the aim with <code>ShotMath.AimFor</code>. It returns nothing if you have no ball and none is close, so cancel then.</li>
-        <li>Clamp the height with <code>ShotMath.Pitch</code>. It also tells you how high you aimed (0 to 1).</li>
-        <li>Fire with <code>ctx.Shoot</code>. Multiply by <code>ctx.Power</code> so flow makes it stronger.</li>
-      </ol>
-    </div>
-    <div class="reveal">
-      <h4 class="label">move</h4>
-<pre class="code"><code>local ShotMath = require(game.ReplicatedStorage.BLFramework.Modules.ShotMath)
-
-return {
-	Run = function(ctx)
-		local v = ctx.Values
-		local aim = ShotMath.AimFor(ctx, v.Distance)
-		if not aim then
-			return false
-		end
-
-		local dir, height = ShotMath.Pitch(aim, v.MinAngle, v.MaxAngle)
-		local speed = v.ShotSpeed * (1 + height * 0.3) * ctx.Power
-
-		ctx.Shoot(dir * speed)
-		return true
-	end,
-}</code></pre>
-    </div>
-  </div>
-
-  <div class="task reveal">
-    <p class="label">Task</p>
-    <h3>Make it curve</h3>
-    <p>Aim the shot a little to the right and make it bend back to the left.</p>
-    <details><summary>Hint</summary><p>Turn the direction first: <code>dir = ShotMath.Turn(dir, -12)</code>. Then pass a curve as the second argument: <code>ctx.Shoot(dir * speed, ShotMath.Curve(dir, 90, 1))</code>. Use <code>-1</code> to bend right instead.</p></details>
-    <label class="done"><input type="checkbox" data-task="shot"><span>Mark task as done</span></label>
-  </div>
-</section>
-
-<!-- BUILDER -->
-<section id="builder" class="wrap block">
-  <p class="label reveal">06 — Tool</p>
-  <h2 class="reveal">Move builder</h2>
-  <p class="reveal">Pick a type and set the numbers. It writes the <code>move</code> script and lists the Values to add.</p>
-
-  <div class="builder reveal">
-    <div class="b-form">
-      <label>Type
-        <select id="b-type">
-          <option value="dash">Dash</option>
-          <option value="steal">Steal</option>
-          <option value="dribble">Dribble</option>
-          <option value="shot">Shot</option>
-        </select>
-      </label>
-      <label>Move name <input id="b-name" value="MyMove" maxlength="24"></label>
-      <label>Key
-        <select id="b-key"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
-      </label>
-      <label>Cooldown (s) <input id="b-cd" type="number" value="5" min="0" step="0.5"></label>
-      <label><span id="b-speed-label">Speed</span> <input id="b-speed" type="range" min="20" max="250" value="90"><output id="b-speed-out">90</output></label>
-      <label class="check"><input id="b-flow" type="checkbox"> Stronger in flow</label>
-    </div>
-    <div class="b-out">
-      <div class="b-head"><span class="label">Values to add</span></div>
-      <pre class="code" id="b-values"></pre>
-      <div class="b-head"><span class="label" id="b-path">move</span><button class="copy" data-copy="b-code">Copy</button></div>
-      <pre class="code"><code id="b-code"></code></pre>
-    </div>
-  </div>
-</section>
-
-<!-- REFERENCE -->
-<section id="ref" class="wrap block">
-  <p class="label reveal">07 — Reference</p>
-  <h2 class="reveal">What ctx gives you</h2>
-  <div class="table reveal">
-    <div><code>ctx.Player</code><span>who used the move</span></div>
-    <div><code>ctx.Character</code> / <code>ctx.Root</code><span>their character and HumanoidRootPart</span></div>
-    <div><code>ctx.Values</code><span>the move's Values folder as a table</span></div>
-    <div><code>ctx.Aim</code><span>camera direction</span></div>
-    <div><code>ctx.AimPoint</code><span>world point under the mouse</span></div>
-    <div><code>ctx.HasBall</code> / <code>ctx.BallFree</code><span>do you have it / is it loose</span></div>
-    <div><code>ctx.BallDistance</code><span>studs from you to the ball</span></div>
-    <div><code>ctx.InFlow</code> / <code>ctx.Power</code><span>in flow / flow shot multiplier</span></div>
-    <div><code>ctx.Shoot(vel, curve?, gravity?)</code><span>fire the ball</span></div>
-    <div><code>ctx.Dash(dir, speed, time)</code><span>push yourself</span></div>
-    <div><code>ctx.IFrames(seconds)</code><span>can't be tackled</span></div>
-    <div><code>ctx.Steal(shape?, window?, stun?)</code><span>take the ball from the holder in a hitbox</span></div>
-  </div>
-
-  <h2 class="reveal mt2">Chat commands</h2>
-  <div class="table reveal">
-    <div><code>;ball</code><span>get the ball</span></div>
-    <div><code>;debug</code><span>show hitboxes</span></div>
-    <div><code>;flow</code><span>fill your flow bar</span></div>
-    <div><code>;isagi</code> <code>;sae</code><span>switch character (any folder name works)</span></div>
+  <div class="tip reveal">
+    <b>Tip</b>
+    <p>Keep Studio's Output window open (View → Output) the whole time. Every error tells you the script and the line.</p>
   </div>
 </section>
 
@@ -397,7 +91,7 @@ return {
   <div class="wrap foot-in">
     <div>
       <p class="logo"><img src="logo.svg" alt="" class="mark">REBOUNDED</p>
-      <p class="small">Blue Lock framework for Roblox.</p>
+      <p class="small"><a href="lessons.html">Lessons</a> · <a href="builder.html">Builder</a> · <a href="characters.html">Characters</a></p>
     </div>
     <div>
       <p class="label">Credits</p>
@@ -408,5 +102,21 @@ return {
 </footer>
 
 <script src="script.js"></script>
+<script>
+  // Cards follow the mouse a little.
+  document.querySelectorAll(".pcard").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+      card.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
+      card.style.setProperty("--mx", (x * -18).toFixed(1) + "px");
+      card.style.setProperty("--my", (y * -18).toFixed(1) + "px");
+    });
+    card.addEventListener("pointerleave", () => {
+      ["--rx", "--ry", "--mx", "--my"].forEach((p) => card.style.removeProperty(p));
+    });
+  });
+</script>
 </body>
 </html>

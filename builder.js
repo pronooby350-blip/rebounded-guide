@@ -6,6 +6,14 @@ const SPEED = {
   dash: ["Dash speed", 90], steal: ["Lunge speed", 70], dribble: ["Side-step speed", 60],
   shot: ["Shot speed", 150], curve: ["Shot speed", 140], custom: ["Speed", 50],
 };
+const EXPLAIN = {
+  dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
+  steal: "Only works without the ball. Lunges forward, then checks the tackle hitbox for 0.35s and takes the ball if the holder is in it. Misses players mid-dribble. Lesson 02.",
+  dribble: "Only works with the ball. Side-steps left or right at random and makes you untackleable for 0.5s. Lesson 03.",
+  shot: "Fires where you aim. Aiming higher adds up to 30% power. If you don't have the ball it shoots a loose ball within 20 studs. Lesson 05.",
+  curve: "Aims 12° right, then bends back left in the air. Great for going round a keeper. Lesson 05 task.",
+  custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
+};
 const STARTERS = [
   { name: "MonsterDribble", type: "dribble", key: "1", cd: 5, vfx: ["Ball", "RightLeg"], color: "#ffd23f" },
   { name: "Roulette", type: "dash", key: "2", cd: 4, vfx: ["HRP"], color: "#ffffff" },
@@ -227,6 +235,7 @@ function refresh() {
     const t = $(".m-type", c).value;
     $(".m-speed-l", c).textContent = SPEED[t][0];
     $(".m-speed-o", c).textContent = $(".m-speed", c).value;
+    $(".m-explain", c).textContent = EXPLAIN[t];
   });
   $("#add-move").hidden = list.children.length >= 4;
   [["f-dur", 0], ["f-speed", 0], ["f-power", 2], ["f-charge", 1], ["f-fov", 0]].forEach(([id, dp]) => {
