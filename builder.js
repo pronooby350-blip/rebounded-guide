@@ -262,7 +262,7 @@ function studioScript(d) {
   L.push("if id then HS:FinishRecording(id, Enum.FinishRecordingOperation.Commit) end");
   L.push("local Selection = game:GetService(\"Selection\")");
   L.push("Selection:Set({char})");
-  L.push(`print("Built ${d.id} with ${d.moves.length} move(s). Play and type ;${d.id.toLowerCase()}")`);
+  L.push(`print("Built ${d.id} with ${d.moves.length} move(s). Play, type ;style me ${d.id} and ;ball")`);
   return L.join("\n");
 }
 

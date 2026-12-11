@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796981581">
+<link rel="stylesheet" href="style.css?v=1796982057">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
   <div class="lesson-head reveal">
     <p class="label">01 — Create</p>
     <h2>New character</h2>
-    <p>Every folder inside <code>Characters</code> is a playable character. Its name is also its chat command.</p>
+    <p>Every folder inside <code>Characters</code> is a playable style. Pick it in game with <code>;style me &lt;Name&gt;</code>.</p>
   </div>
 
   <div class="cols">
@@ -73,7 +73,7 @@
         <li>Copy <code>_TemplateCharacter</code> and paste it into <code>Characters</code>.</li>
         <li>Rename it, e.g. <code>Bachira</code>. No spaces.</li>
         <li>Set <code>Rarity</code> (any text: Common, Rare, World Class…).</li>
-        <li>Press Play and type <code>;bachira</code>. You're now that character.</li>
+        <li>Press Play and type <code>;style me Bachira</code>. You're now that character.</li>
       </ol>
     </div>
     <div class="reveal">
@@ -121,7 +121,7 @@
         <li>Copy <code>Templates/_TemplateMove</code> into the character's <code>Moves</code>.</li>
         <li>Rename it, set <code>Values/Keybind</code>.</li>
         <li>Write the <code>move</code> script, or generate one with the <a href="lessons.html#builder">move builder</a>.</li>
-        <li>Two moves on the same key? Only the first one found runs. Keep keys unique.</li>
+        <li>Keys: Keybind 1–4, 5 = T, 6 = Y. Two moves on the same key? Only the first one found runs.</li>
       </ol>
     </div>
     <div class="reveal">
@@ -307,6 +307,6 @@ ctx.Dash(Kit.Forward(ctx), 80, 0.2)</code></pre>
   </div>
 </footer>
 
-<script src="script.js?v=1796981581"></script>
+<script src="script.js?v=1796982057"></script>
 </body>
 </html>
