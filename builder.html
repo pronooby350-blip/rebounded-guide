@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebounded — Gameplay Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html"><img src="logo.svg" alt="" class="mark">REBOUNDED</a>
+    <nav>
+      <a href="index.html" class="ext">Abilities</a>
+      <a href="characters.html" class="ext">Characters</a>
+      <a href="#style">Style</a>
+      <a href="#moves">Moves</a>
+      <a href="#flowset">Flow</a>
+      <a href="#output">Script</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero wrap pitch">
+  <div class="hero-text">
+    <p class="label">Tool — Gameplay builder</p>
+    <h1>Type it.<br>Paste it.<br>Play it.</h1>
+    <p class="lead">Fill in a style, its moves, VFX and flow. You get one script. Paste it into Studio's command bar and the whole character is built for you.</p>
+    <a class="btn" href="#style">Start building</a>
+  </div>
+  <div class="hero-card">
+    <div class="card-top"><span class="label">How</span><span class="label">3 steps</span></div>
+    <ol class="toc">
+      <li><a href="#style"><span>01</span>Fill it in</a></li>
+      <li><a href="#output"><span>02</span>Copy script</a></li>
+      <li><a href="#paste"><span>03</span>Paste in Studio</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- STYLE -->
+<section id="style" class="wrap block">
+  <p class="label reveal">01 — Style</p>
+  <h2 class="reveal">Who is it?</h2>
+  <div class="form-grid reveal">
+    <label>Style name <small>folder + chat command, no spaces</small><input id="s-id" value="Bachira" maxlength="24"></label>
+    <label>Title <small>shown in the UI</small><input id="s-title" value="The Monster Dribbler" maxlength="40"></label>
+    <label>Rarity
+      <select id="s-rarity"><option>Common</option><option>Rare</option><option selected>Epic</option><option>Legendary</option><option>World Class</option></select>
+    </label>
+    <label>Flow name <small>text on the flow bar</small><input id="s-flowname" value="Monster Awakening" maxlength="40"></label>
+  </div>
+</section>
+
+<!-- MOVES -->
+<section id="moves" class="wrap block">
+  <p class="label reveal">02 — Moves</p>
+  <h2 class="reveal">The kit</h2>
+  <p class="reveal">Up to four moves. Each gets its own key, behaviour, numbers and effects.</p>
+  <div id="move-list"></div>
+  <button class="btn ghost reveal" id="add-move">+ Add move</button>
+</section>
+
+<template id="move-tpl">
+  <div class="move-card">
+    <div class="mc-head">
+      <span class="label mc-num">Move</span>
+      <button class="copy mc-del" type="button">Remove</button>
+    </div>
+    <div class="form-grid">
+      <label>Move name <input class="m-name" maxlength="24"></label>
+      <label>Type
+        <select class="m-type">
+          <option value="dash">Dash</option>
+          <option value="steal">Steal (tackle)</option>
+          <option value="dribble">Dribble</option>
+          <option value="shot">Shot</option>
+          <option value="curve">Curve shot</option>
+          <option value="custom">Custom (empty)</option>
+        </select>
+      </label>
+      <label>Key <select class="m-key"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Cooldown (s) <input class="m-cd" type="number" min="0" step="0.5" value="6"></label>
+      <label><span class="m-speed-l">Speed</span><input class="m-speed" type="range" min="20" max="260" value="90"><output class="m-speed-o">90</output></label>
+      <label class="check"><input type="checkbox" class="m-flow"> Stronger in flow</label>
+      <label>Animation id <small>optional</small><input class="m-anim" placeholder="rbxassetid://..." maxlength="40"></label>
+      <label>Sound id <small>optional</small><input class="m-sound" placeholder="rbxassetid://..." maxlength="40"></label>
+    </div>
+    <div class="vfx-row">
+      <span class="label">VFX</span>
+      <label class="chip"><input type="checkbox" value="Ball"><span>Ball</span></label>
+      <label class="chip"><input type="checkbox" value="RightLeg"><span>Right leg</span></label>
+      <label class="chip"><input type="checkbox" value="HRP"><span>Body</span></label>
+      <label class="chip"><input type="checkbox" value="Explosion"><span>Impact</span></label>
+      <label class="chip color">Colour <input type="color" class="m-color" value="#ffffff"></label>
+    </div>
+  </div>
+</template>
+
+<!-- FLOW -->
+<section id="flowset" class="wrap block">
+  <p class="label reveal">03 — Flow</p>
+  <h2 class="reveal">Their flow</h2>
+  <div class="form-grid reveal">
+    <label>Duration (s) <input id="f-dur" type="range" min="5" max="60" value="20"><output id="f-dur-o">20</output></label>
+    <label>Speed bonus <input id="f-speed" type="range" min="0" max="20" value="6"><output id="f-speed-o">6</output></label>
+    <label>Power × <input id="f-power" type="range" min="1" max="1.8" step="0.05" value="1.25"><output id="f-power-o">1.25</output></label>
+    <label>Charge rate <input id="f-charge" type="range" min="0.5" max="2" step="0.1" value="1"><output id="f-charge-o">1.0</output></label>
+    <label>FOV <input id="f-fov" type="range" min="70" max="100" value="82"><output id="f-fov-o">82</output></label>
+    <label class="check"><input type="checkbox" id="f-iframe"> Can't be tackled in flow</label>
+    <label>Aura colour <input type="color" id="f-color" value="#ffd23f"></label>
+  </div>
+</section>
+
+<!-- OUTPUT -->
+<section id="output" class="wrap block">
+  <p class="label reveal">04 — Your script</p>
+  <h2 class="reveal">Copy this</h2>
+  <div class="out-tabs reveal">
+    <button class="tab on" data-tab="o-studio">Studio script</button>
+    <button class="tab" data-tab="o-info">CharactersInfo entry</button>
+    <button class="tab" data-tab="o-tree">What gets made</button>
+  </div>
+  <div class="out reveal">
+    <div class="b-head"><span class="label" id="o-label">Paste into the command bar</span><button class="copy" id="o-copy">Copy</button></div>
+    <pre class="code"><code id="o-studio"></code></pre>
+    <pre class="code" hidden><code id="o-info"></code></pre>
+    <pre hidden><code id="o-tree"></code></pre>
+  </div>
+</section>
+
+<!-- PASTE -->
+<section id="paste" class="wrap block">
+  <p class="label reveal">05 — In Studio</p>
+  <h2 class="reveal">Paste it</h2>
+  <div class="steps">
+    <div class="step reveal"><span>1</span><h3>Open</h3><p>In Studio: <b>View → Command Bar</b>.</p></div>
+    <div class="step reveal"><span>2</span><h3>Paste</h3><p>Paste the Studio script into the bar and press <b>Enter</b>.</p></div>
+    <div class="step reveal"><span>3</span><h3>Check</h3><p>Output says <code>Built Bachira</code>. The folder is in <code>BLFramework › Characters</code>.</p></div>
+    <div class="step reveal"><span>4</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys.</p></div>
+  </div>
+  <div class="note reveal">
+    <p class="label">Good to know</p>
+    <p>Running it again replaces that character, so you can tweak and re-paste. Add the CharactersInfo entry to <code>Shared.CharactersInfo</code> if you also want the style on the live hotbar. Ctrl+Z in Studio undoes it.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo"><img src="logo.svg" alt="" class="mark">REBOUNDED</p>
+      <p class="small"><a href="index.html">Abilities</a> · <a href="characters.html">Characters</a> · Builder</p>
+    </div>
+    <div>
+      <p class="label">Credits</p>
+      <p>sul3211 <span class="dim">— Discord @sul3211</span></p>
+      <p>deadinsaid66 <span class="dim">— Discord deadinsaid66</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="builder.js"></script>
+</body>
+</html>

@@ -61,7 +61,7 @@ updateProgress();
 
 // Copy button on every code block.
 document.querySelectorAll("pre.code").forEach((pre) => {
-  if (pre.querySelector("#b-code")) return;
+  if (pre.querySelector("#b-code") || pre.closest(".out")) return;
   const btn = document.createElement("button");
   btn.className = "copy float";
   btn.textContent = "Copy";
