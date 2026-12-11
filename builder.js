@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const SPEED = {
   dash: ["Dash speed", 90], steal: ["Lunge speed", 70], dribble: ["Side-step speed", 60],
-  shot: ["Shot speed", 210], curve: ["Shot speed", 190], predict: ["Duration (s)", 30], custom: ["Speed", 50],
+  shot: ["Shot speed", 210], curve: ["Shot speed", 190], predict: ["Duration (s)", 30], counter: ["Dodge speed", 70], custom: ["Speed", 50],
 };
 const EXPLAIN = {
   dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
@@ -13,6 +13,7 @@ const EXPLAIN = {
   shot: "Plays the animation and kicks on its \"Hit\" event (or after 0.35s if it has none). Aiming higher adds up to 30% power. Works off a loose ball within 20 studs. Lesson 05.",
   curve: "Kicks on the animation's \"Hit\" event, aims 20° right, then bends hard back left in the air. Great for going round a keeper. Lesson 05 task.",
   predict: "Like Isagi's Meta Vision. Turns on for the duration you set (slider). While on, every time the ball is shot or loose you see its real path and a spinning marker where it lands. Hidden while someone has the ball. Best on T.",
+  counter: "Only with the ball. Opens a counter window: if someone slides into you during it, you dodge to the side and keep the ball. With 'Punish' on, the tackler is stunned. If nobody tackles, nothing happens but the cooldown still runs.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
 const STARTERS = [
@@ -82,6 +83,8 @@ function moveSource(type, flow) {
       break;
     case "predict":
       return PREDICT_SRC;
+    case "counter":
+      return counterSource(flow);
     default:
       body = "\t\t-- your code here (see the Abilities guide)\n\t\treturn true";
   }
@@ -102,6 +105,52 @@ return {
 	end,
 }`;
 
+function counterSource(flow) {
+  return `-- COUNTER DRIBBLE
+-- Opens a counter window (Values.Window seconds). If someone slides into you during it, you dodge
+-- sideways, keep the ball and (if Values.Punish is true) the tackler is stunned for Values.Stun seconds.
+local Players = game:GetService("Players")
+
+local RANGE = 8 -- how close the tackler has to be (studs)
+
+return {
+	Run = function(ctx)
+		if not ctx.HasBall then
+			return false
+		end
+		local v = ctx.Values
+		ctx.IFrames(v.Window)
+
+		local started = os.clock()
+		repeat
+			for _, other in Players:GetPlayers() do
+				local char = other.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if other ~= ctx.Player and root and char:GetAttribute("Sliding")
+					and (root.Position - ctx.Root.Position).Magnitude <= RANGE then
+					-- countered: dodge to the side away from the tackler
+					local away = ctx.Root.Position - root.Position
+					local right = ctx.Root.CFrame.RightVector
+					local side = Vector3.new(right.X, 0, right.Z).Unit
+					if side:Dot(away) < 0 then
+						side = -side
+					end
+					local speed = v.Speed${flow ? "\n\t\t\t\t\tif ctx.InFlow then\n\t\t\t\t\t\tspeed *= 1.5\n\t\t\t\t\tend" : ""}
+					ctx.IFrames(0.5)
+					ctx.Dash(side, speed, 0.2)
+					if v.Punish then
+						char:SetAttribute("stunnedUntil", workspace:GetServerTimeNow() + v.Stun)
+					end
+					return true
+				end
+			end
+			task.wait()
+		until os.clock() - started >= v.Window
+		return true
+	end,
+}`;
+}
+
 function flowSource(iframe) {
   if (!iframe) return "return {\n\tOnStart = function(ctx) end,\n\tOnEnd = function(ctx) end,\n}";
   return 'return {\n\tOnStart = function(ctx)\n\t\tctx.Character:SetAttribute("IFrame", true)\n\tend,\n\tOnEnd = function(ctx)\n\t\tctx.Character:SetAttribute("IFrame", nil)\n\tend,\n}';
@@ -120,6 +169,9 @@ function read() {
     sound: assetId($(".m-sound", c).value),
     vfx: $$(".vfx-row input[type=checkbox]:checked", c).map((b) => b.value),
     color: $(".m-color", c).value,
+    punish: $(".m-punish", c).checked,
+    stun: +$(".m-stun", c).value || 0,
+    window: +$(".m-window", c).value || 0.6,
   }));
   return {
     id: clean($("#s-id").value, "MyStyle"),
@@ -184,6 +236,14 @@ function studioScript(d) {
     L.push(`\tnum(m.Values, "Cooldown", ${m.cd})`);
     L.push(`\tnum(m.Values, "Speed", ${m.speed})`);
     if (m.type === "predict") L.push(`\tnum(m.Values, "Duration", ${m.speed})`);
+    if (m.type === "counter") {
+      L.push(`\tnum(m.Values, "Window", ${m.window})`);
+      L.push(`\tnum(m.Values, "Stun", ${m.stun})`);
+      L.push('\tlocal punish = Instance.new("BoolValue")');
+      L.push('\tpunish.Name = "Punish"');
+      L.push(`\tpunish.Value = ${m.punish}`);
+      L.push("\tpunish.Parent = m.Values");
+    }
     if (m.type === "shot" || m.type === "curve") {
       L.push('\tlocal hitWait = m.Values:FindFirstChild("WaitForHit") or Instance.new("BoolValue")');
       L.push('\thitWait.Name = "WaitForHit"');
@@ -368,17 +428,19 @@ const VIDEOS = {
   dash: ["dash.mp4", "Dash (PreviewWebsite, key 4)"],
   predict: ["t-special.mp4", "Meta Vision (PreviewWebsite, key T)"],
   steal: ["steal.mp4", "Steal (PreviewWebsite, key Y)"],
+  counter: ["dribble.mp4", "Dribble clip (counter uses the same dodge)"],
 };
 function setVideo(card, type) {
   const box = $(".m-video", card), vid = $("video", box), info = VIDEOS[type];
-  if (!info) { box.hidden = true; return; }
+  if (!info) { box.hidden = true; vid.pause(); return; }
   box.hidden = false;
   const src = "videos/" + info[0];
+  $(".vp-tag", box).textContent = info[1];
   if (vid.dataset.src === src) return;
   vid.dataset.src = src;
   box.classList.remove("has");
-  $(".mv-empty p", box).textContent = `${info[1]}: clip coming soon.`;
-  vid.onloadeddata = () => { box.classList.add("has"); vid.play().catch(() => {}); };
+  $(".mv-empty p", box).textContent = `${info[1]}: no clip yet.`;
+  vid.onloadeddata = () => box.classList.add("has");
   vid.onerror = () => box.classList.remove("has");
   vid.src = src;
   vid.load();
@@ -390,7 +452,7 @@ const MOVE_COLORS = ["#ff8a3d", "#ffcf3a", "#8ee36b", "#38e1ff", "#2f6bff", "#b0
 
 function drawMovePreview(card, type) {
   const speed = +$(".m-speed", card).value, cd = +$(".m-cd", card).value || 0;
-  const time = { dash: 0.25, dribble: 0.2, steal: 0.3 }[type] ?? 0;
+  const time = { dash: 0.25, dribble: 0.2, steal: 0.3, counter: 0.2 }[type] ?? 0;
   const dist = speed * time;
   let score, why, stats;
 
@@ -403,6 +465,13 @@ function drawMovePreview(card, type) {
     score = dur > cd ? 5 : dur > cd * 0.8 ? 4 : dur > cd * 0.4 ? 3 : 2;
     why = `On for ${dur}s, every ${cd}s. ${dur >= cd ? "It never turns off: make the cooldown longer than the duration." : dur > cd * 0.8 ? "Almost always on." : "Good balance between on and off."}`;
     stats = [["On for", dur + "s"], ["Cooldown", cd + "s"], ["Uptime", Math.min(100, Math.round((dur / Math.max(cd, 1)) * 100)) + "%"], ["Who sees", "only you"]];
+  } else if (type === "counter") {
+    const win = +$(".m-window", card).value || 0.6, stun = +$(".m-stun", card).value || 0, punish = $(".m-punish", card).checked;
+    score = win > 1.2 ? 5 : win > 0.9 ? 4 : win > 0.4 ? 2 : 1;
+    if (punish && stun > 2) score = Math.min(5, score + 1);
+    if (cd < 6) score = Math.min(5, score + 1);
+    why = `Counter window ${win}s. ${punish ? `Tackler stunned ${stun}s.` : "No punishment."} ${score >= 4 ? "Very hard to tackle into: shorten the window or raise the cooldown." : score <= 1 ? "Window is tiny, hard to time." : "Rewards good timing."}`;
+    stats = [["Window", win + "s"], ["Dodge", dist.toFixed(1) + " st"], ["Punish", punish ? stun + "s stun" : "off"], ["Cooldown", cd + "s"]];
   } else if (type === "custom") {
     score = 2; why = "Custom code: nothing to preview until you write it."; stats = [["—", "—"], ["—", "—"], ["—", "—"], ["—", "—"]];
   } else {
@@ -438,7 +507,7 @@ function drawMovePreview(card, type) {
     glow(col); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, oy); g.stroke(); g.shadowBlur = 0;
     for (let i = 1; i < 4; i++) player(ox + (ex - ox) * (i / 4), oy, 0.15 * i);
     player(ox, oy, .35); player(ex, oy);
-  } else if (type === "dribble") {
+  } else if (type === "dribble" || type === "counter") {
     const side = dist * scale;
     g.setLineDash([6, 6]); g.strokeStyle = "#2f3d5c"; g.beginPath(); g.arc(ox + 120, oy, 40, 0, 7); g.stroke(); g.setLineDash([]);
     g.fillStyle = "#7f8aa3"; g.fillText("defender", ox + 92, oy + 62);
@@ -483,6 +552,7 @@ function refresh() {
     $(".m-explain", c).textContent = EXPLAIN[t];
     const isShot = t === "shot" || t === "curve";
     $$(".shot-only", c).forEach((e) => (e.hidden = !isShot));
+    $$(".counter-only", c).forEach((e) => (e.hidden = t !== "counter"));
     $(".m-preview", c).hidden = false;
     if (isShot) drawPreview(c, t);
     else drawMovePreview(c, t);
@@ -521,3 +591,65 @@ $("#o-copy").addEventListener("click", () => {
 });
 
 STARTERS.forEach(addMove);
+
+
+// ---------- video player (replay, scrub, slow-mo, loop) ----------
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function wirePlayer(box) {
+  const vid = $("video", box), play = $(".vp-play", box), seek = $(".vp-seek", box);
+  const time = $(".vp-time", box), speed = $(".vp-speed", box), loop = $(".vp-loop input", box);
+  const sync = () => { play.innerHTML = vid.paused ? "&#9654;" : "&#10074;&#10074;"; };
+  play.onclick = () => (vid.paused ? vid.play().catch(() => {}) : vid.pause());
+  $(".vp-replay", box).onclick = () => { vid.currentTime = 0; vid.play().catch(() => {}); };
+  vid.onclick = play.onclick;
+  vid.addEventListener("play", sync);
+  vid.addEventListener("pause", sync);
+  vid.addEventListener("timeupdate", () => {
+    if (vid.duration) seek.value = Math.round((vid.currentTime / vid.duration) * 1000);
+    time.textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration || 0)}`;
+  });
+  vid.addEventListener("ended", () => { if (loop.checked) { vid.currentTime = 0; vid.play().catch(() => {}); } sync(); });
+  seek.oninput = () => { if (vid.duration) vid.currentTime = (seek.value / 1000) * vid.duration; };
+  speed.onchange = () => (vid.playbackRate = +speed.value);
+  vid.addEventListener("loadeddata", () => (vid.playbackRate = +speed.value));
+  sync();
+}
+new MutationObserver(() => $$(".move-card .vplayer:not([data-wired])").forEach((b) => { b.dataset.wired = 1; wirePlayer(b); }))
+  .observe(list, { childList: true });
+$$(".move-card .vplayer").forEach((b) => { b.dataset.wired = 1; wirePlayer(b); });
+
+// ---------- reference cards: hover to preview, click to watch ----------
+const modal = $(".vmodal"), mBox = $(".vmodal-box", modal), mVid = $("video", modal);
+wirePlayer(mBox);
+let modalType = null;
+const TYPE_NAMES = { shot: "Shot", curve: "Curve shot", dribble: "Dribble", counter: "Counter dribble", dash: "Dash", predict: "Meta Vision", steal: "Steal", custom: "Custom" };
+function closeModal() { modal.hidden = true; mVid.pause(); }
+$(".vmodal-x", modal).onclick = closeModal;
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+$(".vm-use", modal).onclick = () => {
+  const card = $$(".move-card", list).at(-1);
+  if (card && modalType) {
+    const sel = $(".m-type", card); sel.value = modalType; sel.dispatchEvent(new Event("input", { bubbles: true }));
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  closeModal();
+};
+$$(".tcard").forEach((card) => {
+  const v = $("video", card);
+  if (v) {
+    v.addEventListener("error", () => card.querySelector(".tclip").classList.add("empty"));
+    card.addEventListener("pointerenter", () => v.play().catch(() => {}));
+    card.addEventListener("pointerleave", () => { v.pause(); v.currentTime = 0; });
+  }
+  card.addEventListener("click", () => {
+    modalType = card.dataset.type;
+    $(".vm-title", modal).textContent = TYPE_NAMES[modalType];
+    $(".vm-use", modal).textContent = `Use ${TYPE_NAMES[modalType]} on the last move`;
+    if (!v) { $(".vm-use", modal).click(); return; }
+    mVid.src = v.currentSrc || v.src;
+    modal.hidden = false;
+    mVid.currentTime = 0;
+    mVid.play().catch(() => {});
+  });
+});

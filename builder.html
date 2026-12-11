@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796982543">
+<link rel="stylesheet" href="style.css?v=1796983264">
 </head>
 <body>
 
@@ -72,15 +72,17 @@
 <section id="moves" class="wrap block">
   <p class="label reveal">02 — Moves</p>
   <h2 class="reveal">The kit</h2>
+  <p class="reveal">Hover a card to preview the clip, click it to watch it big with replay and slow motion. Every type works on any key, including <b>T</b>: make T a second shot, a counter, a dash, anything.</p>
   <p class="reveal">Up to four moves. Each gets its own key, behaviour, numbers and effects. The box under each move explains what its type does and which <code>ctx</code> helpers it uses, straight from the <a class="ul" href="lessons.html">lessons</a>.</p>
   <div class="types reveal">
-    <div><b>Dash</b><span>Pushes you forward. <code>ctx.Dash</code></span></div>
-    <div><b>Steal</b><span>Lunge + take the ball from whoever is in the tackle hitbox. <code>ctx.Steal</code></span></div>
-    <div><b>Dribble</b><span>Side-step with the ball, untackleable for 0.5s. <code>ctx.IFrames</code></span></div>
-    <div><b>Shot</b><span>Harder the higher you aim. Works off a loose ball nearby. <code>ctx.Shoot</code></span></div>
-    <div><b>Curve shot</b><span>Aims 20° right, bends hard back left. <code>ShotMath.Curve</code></span></div>
-    <div><b>T special</b><span>Meta Vision: shows the ball's path and where it lands. <code>Fx predict</code></span></div>
-    <div><b>Custom</b><span>Empty <code>Run(ctx)</code> for your own code.</span></div>
+    <button type="button" class="tcard" data-type="shot"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/straight-shot.mp4"></video><span class="tplay">&#9654;</span></div><b>Shot</b><span>Harder the higher you aim. Kicks on the animation's Hit event.</span></button>
+    <button type="button" class="tcard" data-type="curve"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/curve-shot.mp4"></video><span class="tplay">&#9654;</span></div><b>Curve shot</b><span>Aims 20° right, bends hard back left.</span></button>
+    <button type="button" class="tcard" data-type="dribble"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/dribble.mp4"></video><span class="tplay">&#9654;</span></div><b>Dribble</b><span>Side-step with the ball, untackleable for 0.5s.</span></button>
+    <button type="button" class="tcard" data-type="counter"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/dribble.mp4"></video><span class="tplay">&#9654;</span></div><b>Counter dribble</b><span>Wait for a tackle, dodge it, and punish the tackler (optional).</span></button>
+    <button type="button" class="tcard" data-type="dash"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/dash.mp4"></video><span class="tplay">&#9654;</span></div><b>Dash</b><span>Forward burst.</span></button>
+    <button type="button" class="tcard" data-type="predict"><div class="tclip"><video muted loop playsinline preload="metadata" src="videos/t-special.mp4"></video><span class="tplay">&#9654;</span></div><b>Meta Vision</b><span>Timed mode: see where every shot lands.</span></button>
+    <button type="button" class="tcard" data-type="steal"><div class="tclip empty"><span class="label">No clip yet</span></div><b>Steal</b><span>Lunge and take the ball from the holder.</span></button>
+    <button type="button" class="tcard" data-type="custom"><div class="tclip empty"><span class="label">Your code</span></div><b>Custom</b><span>Empty Run(ctx) for your own code.</span></button>
   </div>
   <div id="move-list"></div>
   <button class="btn ghost reveal" id="add-move">+ Add move</button>
@@ -101,7 +103,8 @@
           <option value="dribble">Dribble</option>
           <option value="shot">Shot</option>
           <option value="curve">Curve shot</option>
-          <option value="predict">T special: Meta Vision</option>
+          <option value="counter">Counter dribble</option>
+          <option value="predict">Meta Vision (timed)</option>
           <option value="custom">Custom (empty)</option>
         </select>
       </label>
@@ -109,13 +112,25 @@
       <label>Cooldown (s) <input class="m-cd" type="number" min="0" step="0.5" value="6"></label>
       <label><span class="m-speed-l">Speed</span><input class="m-speed" type="range" min="20" max="260" value="90"><output class="m-speed-o">90</output></label>
       <label class="check"><input type="checkbox" class="m-flow"> Stronger in flow</label>
+      <label class="check counter-only"><input type="checkbox" class="m-punish" checked> Punish the tackler</label>
+      <label class="counter-only">Punish stun (s) <input class="m-stun" type="number" min="0" max="5" step="0.1" value="1.5"></label>
+      <label class="counter-only">Counter window (s) <input class="m-window" type="number" min="0.1" max="2" step="0.05" value="0.6"></label>
       <label>Animation id <small>optional</small><input class="m-anim" placeholder="rbxassetid://..." maxlength="40"></label>
       <label>Sound id <small>optional</small><input class="m-sound" placeholder="rbxassetid://..." maxlength="40"></label>
     </div>
     <p class="m-explain"></p>
-    <div class="m-video">
-      <video muted loop playsinline preload="none"></video>
+    <div class="m-video vplayer">
+      <video muted playsinline preload="metadata"></video>
       <div class="mv-empty"><span class="label">In-game clip</span><p></p></div>
+      <div class="vp-bar">
+        <button type="button" class="vp-play" aria-label="Play">&#9654;</button>
+        <button type="button" class="vp-replay" aria-label="Replay">&#8635;</button>
+        <input type="range" class="vp-seek" min="0" max="1000" value="0" aria-label="Seek">
+        <span class="vp-time">0:00</span>
+        <select class="vp-speed" aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+        <label class="vp-loop"><input type="checkbox" checked> Loop</label>
+      </div>
+      <span class="vp-tag label"></span>
     </div>
     <div class="m-preview">
       <div class="mp-head">
@@ -268,7 +283,23 @@
   </div>
 </footer>
 
-<script src="script.js?v=1796982543"></script>
-<script src="builder.js?v=1796982543"></script>
+<div class="vmodal" hidden>
+  <div class="vmodal-box vplayer">
+    <button type="button" class="vmodal-x" aria-label="Close">&times;</button>
+    <video muted playsinline preload="metadata"></video>
+    <div class="vp-bar">
+      <button type="button" class="vp-play" aria-label="Play">&#9654;</button>
+      <button type="button" class="vp-replay" aria-label="Replay">&#8635;</button>
+      <input type="range" class="vp-seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="vp-time">0:00</span>
+      <select class="vp-speed" aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+      <label class="vp-loop"><input type="checkbox" checked> Loop</label>
+    </div>
+    <div class="vmodal-info"><b class="vm-title"></b><button type="button" class="btn vm-use">Use this type</button></div>
+  </div>
+</div>
+
+<script src="script.js?v=1796983264"></script>
+<script src="builder.js?v=1796983264"></script>
 </body>
 </html>

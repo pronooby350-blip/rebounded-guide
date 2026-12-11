@@ -495,3 +495,52 @@ input[type=range] { accent-color: var(--cyan); }
 .mv-empty p { color: var(--dim); font-size: 14px; }
 .mv-empty .label { color: var(--cyan); }
 [hidden] { display: none !important; }
+
+/* ===== video player ===== */
+.vplayer { position: relative; }
+.m-video { aspect-ratio: 16 / 9; }
+.m-video video { cursor: pointer; }
+.vp-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: linear-gradient(to top, rgba(5,7,13,.92), rgba(5,7,13,0)); opacity: 0; transition: opacity .2s;
+}
+.vplayer:hover .vp-bar, .vplayer:focus-within .vp-bar, .vmodal-box .vp-bar { opacity: 1; }
+.m-video:not(.has) .vp-bar { display: none; }
+.vp-bar button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(5,7,13,.6); color: var(--fg); cursor: pointer; font-size: 13px; display: grid; place-content: center; transition: border-color .2s, color .2s; }
+.vp-bar button:hover { border-color: var(--cyan); color: var(--cyan); }
+.vp-seek { flex: 1; accent-color: var(--cyan); }
+.vp-time { font: 12px var(--mono); color: #cfd6e6; min-width: 86px; }
+.vp-speed { padding: 6px 8px; font-size: 12px; }
+.vp-loop { display: flex; align-items: center; gap: 6px; font: 12px var(--mono); color: #cfd6e6; cursor: pointer; }
+.vp-tag { position: absolute; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(5,7,13,.7); border: 1px solid rgba(255,255,255,.12); }
+.m-video:not(.has) .vp-tag { display: none; }
+
+/* ===== reference cards ===== */
+.types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border: 0; }
+.types .tcard {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+  border: 1px solid var(--line2); border-radius: 12px; background: linear-gradient(180deg, #0d1424, #070b14); overflow: hidden;
+  padding: 0 0 16px; transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.types .tcard:hover, .types .tcard:focus-visible { transform: translateY(-4px); border-color: var(--cyan); box-shadow: 0 18px 40px -18px rgba(56,225,255,.45); }
+.tclip { position: relative; aspect-ratio: 16 / 9; background: #060b16; border-bottom: 1px solid var(--line2); margin-bottom: 8px; }
+.tclip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tclip.empty { display: grid; place-content: center; background: repeating-linear-gradient(135deg, #070c18 0 12px, #091024 12px 24px); }
+.tclip.empty video { display: none; }
+.tplay { position: absolute; inset: 0; margin: auto; width: 42px; height: 42px; border-radius: 50%; display: grid; place-content: center; background: rgba(5,7,13,.65); border: 1px solid rgba(255,255,255,.3); font-size: 13px; transition: opacity .2s; }
+.tcard:hover .tplay { opacity: 0; }
+.types .tcard b { padding: 0 16px; font: 22px var(--big); text-transform: uppercase; }
+.types .tcard span:not(.tplay):not(.label) { padding: 0 16px; font-size: 13.5px; color: var(--dim); }
+.types div:nth-child(n) { border: 0; }
+
+/* ===== modal ===== */
+.vmodal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(2,4,9,.82); backdrop-filter: blur(6px); padding: 24px; }
+.vmodal-box { width: min(1100px, 100%); border: 1px solid var(--line2); border-radius: 14px; overflow: hidden; background: #050811; box-shadow: 0 40px 120px -30px rgba(47,107,255,.5); }
+.vmodal-box video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+.vmodal-box .vp-bar { position: static; background: #0a0f1a; border-top: 1px solid var(--line2); }
+.vmodal-info { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 18px; border-top: 1px solid var(--line2); }
+.vm-title { font: 28px var(--big); text-transform: uppercase; }
+.vmodal-x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(5,7,13,.7); color: var(--fg); font-size: 22px; cursor: pointer; }
+.vmodal-x:hover { border-color: var(--cyan); color: var(--cyan); }
+
+@media (max-width: 960px) { .types { grid-template-columns: 1fr 1fr; } .vp-time { display: none; } }
