@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const SPEED = {
   dash: ["Dash speed", 90], steal: ["Lunge speed", 70], dribble: ["Side-step speed", 60],
-  shot: ["Shot speed", 150], curve: ["Shot speed", 140], custom: ["Speed", 50],
+  shot: ["Shot speed", 150], curve: ["Shot speed", 140], predict: ["Predicted shot speed", 140], custom: ["Speed", 50],
 };
 const EXPLAIN = {
   dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
@@ -12,6 +12,7 @@ const EXPLAIN = {
   dribble: "Only works with the ball. Side-steps left or right at random and makes you untackleable for 0.5s. Lesson 03.",
   shot: "Fires where you aim. Aiming higher adds up to 30% power. If you don't have the ball it shoots a loose ball within 20 studs. Lesson 05.",
   curve: "Aims 12° right, then bends back left in the air. Great for going round a keeper. Lesson 05 task.",
+  predict: "Like Isagi's Meta Vision. Draws the ball's predicted path and spins a marker where it will land. Ball loose or flying: predicts its real path. You have the ball: predicts a shot where you aim. Best on T.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
 const STARTERS = [
@@ -79,11 +80,73 @@ function moveSource(type, flow) {
       head = shotHead;
       body = `\t\tlocal aim = ShotMath.AimFor(ctx, 20)\n\t\tif not aim then\n\t\t\treturn false\n\t\tend\n\t\tlocal dir = ShotMath.Pitch(aim, 2, 25)\n\t\tdir = ShotMath.Turn(dir, -12)\n\t\tlocal speed = ctx.Values.Speed * ctx.Power\n${boost}\t\tctx.Shoot(dir * speed, ShotMath.Curve(dir, 90, 1))\n\t\treturn true`;
       break;
+    case "predict":
+      return PREDICT_SRC;
     default:
       body = "\t\t-- your code here (see the Abilities guide)\n\t\treturn true";
   }
   return `${head}return {\n\tRun = function(ctx)\n${body}\n\tend,\n}`;
 }
+
+const PREDICT_SRC = `-- T SPECIAL: predicts the ball's path and marks where it will land.
+local Values = game.ReplicatedStorage.Values
+local Fx = game.ReplicatedStorage.BLFramework.Remotes.Fx
+
+local STEP = 1 / 30
+local MAX_TIME = 3
+
+local function predict(pos, vel, curve, ignore, gravityScale)
+	local gravity = workspace.Gravity * (gravityScale or 1)
+	local bounce = Values:FindFirstChild("ball_bounce") and Values.ball_bounce.Value or 0.72
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+
+	local points, landing = { pos }, nil
+	local t = 0
+	while t < MAX_TIME do
+		vel += (Vector3.new(0, -gravity, 0) + curve) * STEP
+		local hit = workspace:Raycast(pos, vel * STEP, params)
+		if hit then
+			pos = hit.Position + hit.Normal * 0.5
+			if not landing and hit.Normal.Y > 0.6 then
+				landing = hit.Position
+			end
+			vel = (vel - 2 * vel:Dot(hit.Normal) * hit.Normal) * bounce
+			curve = Vector3.zero
+		else
+			pos += vel * STEP
+		end
+		table.insert(points, pos)
+		t += STEP
+		if landing and vel.Magnitude < 8 then
+			break
+		end
+	end
+	return points, landing
+end
+
+return {
+	Run = function(ctx)
+		local ball = ctx.Ball
+		local pos, vel, curve
+		if ctx.HasBall or (ball.vel and ball.vel.Magnitude < 2) then
+			pos = ctx.Root.Position + ctx.Aim * 3
+			vel = ctx.Aim * ctx.Values.Speed
+			curve = Vector3.zero
+		else
+			pos, vel, curve = ball.pos, ball.vel, ball.curve or Vector3.zero
+		end
+		local ignore = { ctx.Character }
+		if ball.part then
+			table.insert(ignore, ball.part)
+		end
+		local scale = if ctx.HasBall then 1 else ball.gravityScale
+		local points, landing = predict(pos, vel, curve, ignore, scale)
+		Fx:FireClient(ctx.Player, "predict", points, landing, 2.5)
+		return true
+	end,
+}`;
 
 function flowSource(iframe) {
   if (!iframe) return "return {\n\tOnStart = function(ctx) end,\n\tOnEnd = function(ctx) end,\n}";
@@ -119,8 +182,8 @@ function read() {
 }
 
 // ---------- generate ----------
-const SLOT = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "T" };
-const KEYNAME = (k) => (k == 5 ? "T" : String(k));
+const SLOT = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "T", 6: "Y" };
+const KEYNAME = (k) => (k == 5 ? "T" : k == 6 ? "Y" : String(k));
 
 function studioScript(d) {
   const L = [];
@@ -334,6 +397,118 @@ function drawPreview(card, type) {
   }
 }
 
+// ---------- in-game clips ----------
+// Record PreviewWebsite in Studio and save the clips as videos/<file>.mp4
+const VIDEOS = {
+  shot: ["straight-shot.mp4", "Straight shot (PreviewWebsite, key 1)"],
+  curve: ["curve-shot.mp4", "Curve shot (PreviewWebsite, key 2)"],
+  dribble: ["dribble.mp4", "Dribble (PreviewWebsite, key 3)"],
+  dash: ["dash.mp4", "Dash (PreviewWebsite, key 4)"],
+  predict: ["t-special.mp4", "Meta Vision (PreviewWebsite, key T)"],
+  steal: ["steal.mp4", "Steal (PreviewWebsite, key Y)"],
+};
+function setVideo(card, type) {
+  const box = $(".m-video", card), vid = $("video", box), info = VIDEOS[type];
+  if (!info) { box.hidden = true; return; }
+  box.hidden = false;
+  const src = "videos/" + info[0];
+  if (vid.dataset.src === src) return;
+  vid.dataset.src = src;
+  box.classList.remove("has");
+  $(".mv-empty p", box).textContent = `${info[1]}: clip coming soon.`;
+  vid.onloadeddata = () => { box.classList.add("has"); vid.play().catch(() => {}); };
+  vid.onerror = () => box.classList.remove("has");
+  vid.src = src;
+  vid.load();
+}
+
+// ---------- movement previews (dash, dribble, steal, T, custom) ----------
+const MOVE_RATINGS = ["Too weak", "Weak", "Fair", "Strong", "Too strong", "Too powerful"];
+const MOVE_COLORS = ["#ff8a3d", "#ffcf3a", "#8ee36b", "#38e1ff", "#2f6bff", "#b04dff"];
+
+function drawMovePreview(card, type) {
+  const speed = +$(".m-speed", card).value, cd = +$(".m-cd", card).value || 0;
+  const time = { dash: 0.25, dribble: 0.2, steal: 0.3 }[type] ?? 0;
+  const dist = speed * time;
+  let score, why, stats;
+
+  if (type === "predict") {
+    // simple arc for the predicted shot
+    const v = speed, r = (12 * Math.PI) / 180, gr = 196.2;
+    const land = (2 * v * Math.sin(r) * v * Math.cos(r)) / gr;
+    score = cd < 6 ? 4 : cd < 10 ? 3 : 2;
+    why = `Shows the path for 2.5s and marks the landing ~${Math.round(land)} studs away for a shot like yours. ${cd < 6 ? "A short cooldown lets players see every shot coming." : "Good cooldown for a vision move."}`;
+    stats = [["Shows for", "2.5s"], ["Lands at", Math.round(land) + " st"], ["Marker", "spins"], ["Who sees", "only you"]];
+  } else if (type === "custom") {
+    score = 2; why = "Custom code: nothing to preview until you write it."; stats = [["—", "—"], ["—", "—"], ["—", "—"], ["—", "—"]];
+  } else {
+    const per = dist / Math.max(cd, 0.5);
+    score = dist < 8 ? 0 : per < 2 ? 1 : per < 4 ? 2 : per < 6.5 ? 3 : per < 9 ? 4 : 5;
+    if (type === "dribble") score = Math.min(5, score + (cd < 3 ? 1 : 0));
+    if (type === "steal") score = Math.min(5, score + (cd < 4 ? 1 : 0));
+    const extra = type === "dribble" ? " plus 0.5s untackleable" : type === "steal" ? ", then checks the tackle hitbox for 0.35s" : "";
+    why = `Moves ${dist.toFixed(1)} studs in ${time}s${extra}. ${score >= 4 ? "Very far for the cooldown: lower the speed or raise the cooldown." : score <= 1 ? "Barely moves: raise the speed." : "Good range for its cooldown."}`;
+    stats = [["Distance", dist.toFixed(1) + " st"], ["Time", time + "s"], [type === "dribble" ? "I-frames" : type === "steal" ? "Steal window" : "Cooldown", type === "dribble" ? "0.5s" : type === "steal" ? "0.35s" : cd + "s"], ["Per second CD", (dist / Math.max(cd, 0.5)).toFixed(1)]];
+  }
+
+  const col = MOVE_COLORS[score];
+  $(".m-rate-v", card).textContent = MOVE_RATINGS[score];
+  $(".mp-rate", card).style.setProperty("--rc", col);
+  $(".mp-why", card).textContent = why;
+  const labels = $$(".mp-stats .label", card), vals = $$(".mp-stats b", card);
+  stats.forEach(([l, v], i) => { labels[i].textContent = l; vals[i].textContent = v; });
+
+  const cv = $(".m-cv", card), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = "#0a1222"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#7f8aa3"; g.font = "600 13px JetBrains Mono, monospace"; g.fillText(type === "predict" ? "SIDE VIEW" : "TOP VIEW", 24, 30);
+  // grid
+  g.strokeStyle = "#141c2c"; g.lineWidth = 1;
+  for (let x = 0; x < W; x += 45) { g.beginPath(); g.moveTo(x + .5, 44); g.lineTo(x + .5, H - 10); g.stroke(); }
+  const scale = 9, ox = 90, oy = H / 2 + 10;
+  const player = (x, y, a = 1) => { g.globalAlpha = a; g.fillStyle = "#eef3ff"; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const glow = (c) => { g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 12; g.lineWidth = 3; };
+
+  if (type === "dash") {
+    const ex = ox + dist * scale;
+    glow(col); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, oy); g.stroke(); g.shadowBlur = 0;
+    for (let i = 1; i < 4; i++) player(ox + (ex - ox) * (i / 4), oy, 0.15 * i);
+    player(ox, oy, .35); player(ex, oy);
+  } else if (type === "dribble") {
+    const side = dist * scale;
+    g.setLineDash([6, 6]); g.strokeStyle = "#2f3d5c"; g.beginPath(); g.arc(ox + 120, oy, 40, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#7f8aa3"; g.fillText("defender", ox + 92, oy + 62);
+    glow(col); g.beginPath(); g.moveTo(ox + 120, oy); g.quadraticCurveTo(ox + 120 + side * 0.2, oy - side * 0.6, ox + 120 + side * .1, oy - side); g.stroke(); g.shadowBlur = 0;
+    player(ox + 120, oy, .3); player(ox + 120 + side * .1, oy - side);
+    g.fillStyle = "#eef3ff"; g.beginPath(); g.arc(ox + 140 + side * .1, oy - side, 5, 0, 7); g.fill();
+    g.strokeStyle = col; g.globalAlpha = .4; g.lineWidth = 2; g.beginPath(); g.arc(ox + 120 + side * .1, oy - side, 20, 0, 7); g.stroke(); g.globalAlpha = 1;
+  } else if (type === "steal") {
+    const ex = ox + dist * scale;
+    glow(col); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, oy); g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = "rgba(47,107,255,.18)"; g.strokeStyle = col; g.lineWidth = 1.5;
+    g.fillRect(ex, oy - 2 * scale, 4 * scale, 4 * scale); g.strokeRect(ex, oy - 2 * scale, 4 * scale, 4 * scale);
+    g.fillStyle = "#7f8aa3"; g.fillText("tackle hitbox", ex, oy - 2 * scale - 10);
+    player(ox, oy, .35); player(ex, oy);
+    g.fillStyle = "#ff3d9a"; g.beginPath(); g.arc(ex + 2 * scale, oy, 10, 0, 7); g.fill();
+    g.fillStyle = "#7f8aa3"; g.fillText("ball holder", ex + 2 * scale - 34, oy + 30);
+  } else if (type === "predict") {
+    const gy = H - 50, v = speed, r = (12 * Math.PI) / 180, gr = 196.2;
+    const vx = v * Math.cos(r), vy = v * Math.sin(r), tt = (2 * vy) / gr, land = vx * tt;
+    const k = Math.min((W - 180) / Math.max(land, 1), 6);
+    g.strokeStyle = "#1f2a40"; g.beginPath(); g.moveTo(40, gy); g.lineTo(W - 40, gy); g.stroke();
+    g.strokeStyle = "#38e1ff"; g.shadowColor = "#38e1ff"; g.shadowBlur = 10; g.lineWidth = 3; g.setLineDash([2, 9]); g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i <= 50; i++) { const t = (tt * i) / 50; const x = 60 + vx * t * k, y = gy - (vy * t - 0.5 * gr * t * t) * k; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); g.setLineDash([]); g.shadowBlur = 0; g.lineCap = "butt";
+    const lx = 60 + land * k;
+    g.strokeStyle = "#38e1ff"; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(lx, gy, 34, 8, 0, 0, 7); g.stroke();
+    g.beginPath(); g.ellipse(lx, gy, 18, 4, 0, 0, 7); g.stroke();
+    g.fillStyle = "#7f8aa3"; g.fillText("landing marker", lx - 52, gy + 30);
+    player(60, gy - 11);
+  }
+}
+
 // ---------- warnings + refresh ----------
 function refresh() {
   $$(".move-card", list).forEach((c, i) => {
@@ -343,8 +518,11 @@ function refresh() {
     $(".m-speed-o", c).textContent = $(".m-speed", c).value;
     $(".m-explain", c).textContent = EXPLAIN[t];
     const isShot = t === "shot" || t === "curve";
-    $(".m-preview", c).hidden = !isShot;
+    $$(".shot-only", c).forEach((e) => (e.hidden = !isShot));
+    $(".m-preview", c).hidden = false;
     if (isShot) drawPreview(c, t);
+    else drawMovePreview(c, t);
+    setVideo(c, t);
   });
   $("#add-move").hidden = list.children.length >= 4;
   [["f-dur", 0], ["f-speed", 0], ["f-power", 2], ["f-charge", 1], ["f-fov", 0]].forEach(([id, dp]) => {

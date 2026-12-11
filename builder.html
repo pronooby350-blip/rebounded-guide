@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796980969">
+<link rel="stylesheet" href="style.css?v=1796981581">
 </head>
 <body>
 
@@ -75,6 +75,7 @@
     <div><b>Dribble</b><span>Side-step with the ball, untackleable for 0.5s. <code>ctx.IFrames</code></span></div>
     <div><b>Shot</b><span>Harder the higher you aim. Works off a loose ball nearby. <code>ctx.Shoot</code></span></div>
     <div><b>Curve shot</b><span>Aims right, bends back left. <code>ShotMath.Curve</code></span></div>
+    <div><b>T special</b><span>Meta Vision: shows the ball's path and where it lands. <code>Fx predict</code></span></div>
     <div><b>Custom</b><span>Empty <code>Run(ctx)</code> for your own code.</span></div>
   </div>
   <div id="move-list"></div>
@@ -96,10 +97,11 @@
           <option value="dribble">Dribble</option>
           <option value="shot">Shot</option>
           <option value="curve">Curve shot</option>
+          <option value="predict">T special: Meta Vision</option>
           <option value="custom">Custom (empty)</option>
         </select>
       </label>
-      <label>Key <select class="m-key"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">T (special)</option></select></label>
+      <label>Key <select class="m-key"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">T (special)</option><option value="6">Y</option></select></label>
       <label>Cooldown (s) <input class="m-cd" type="number" min="0" step="0.5" value="6"></label>
       <label><span class="m-speed-l">Speed</span><input class="m-speed" type="range" min="20" max="260" value="90"><output class="m-speed-o">90</output></label>
       <label class="check"><input type="checkbox" class="m-flow"> Stronger in flow</label>
@@ -107,13 +109,17 @@
       <label>Sound id <small>optional</small><input class="m-sound" placeholder="rbxassetid://..." maxlength="40"></label>
     </div>
     <p class="m-explain"></p>
+    <div class="m-video">
+      <video muted loop playsinline preload="none"></video>
+      <div class="mv-empty"><span class="label">In-game clip</span><p></p></div>
+    </div>
     <div class="m-preview">
       <div class="mp-head">
         <span class="label">Ball preview</span>
         <span class="mp-rate"><i></i><b class="m-rate-v">Fair</b></span>
       </div>
       <canvas class="m-cv" width="900" height="380"></canvas>
-      <div class="mp-controls">
+      <div class="mp-controls shot-only">
         <label>Aim height <input class="m-aim" type="range" min="0" max="35" value="10"><output class="m-aim-o">10°</output></label>
         <label>Distance to goal <input class="m-goal" type="range" min="30" max="180" value="80"><output class="m-goal-o">80</output></label>
         <label>Flow <select class="m-inflow"><option value="0">Off</option><option value="1">On (×Power)</option></select></label>
@@ -125,7 +131,7 @@
         <div><span class="label">Keeper</span><b class="m-keeper">—</b></div>
       </div>
       <p class="mp-why"></p>
-      <div class="scale"><span>Too weak</span><span>Weak</span><span>Fair</span><span>Strong</span><span>Too strong</span><span>Too powerful</span><span>Unsaveable</span></div>
+      <div class="scale shot-only"><span>Too weak</span><span>Weak</span><span>Fair</span><span>Strong</span><span>Too strong</span><span>Too powerful</span><span>Unsaveable</span></div>
     </div>
     <div class="vfx-row">
       <span class="label">VFX</span>
@@ -258,7 +264,7 @@
   </div>
 </footer>
 
-<script src="script.js?v=1796980969"></script>
-<script src="builder.js?v=1796980969"></script>
+<script src="script.js?v=1796981581"></script>
+<script src="builder.js?v=1796981581"></script>
 </body>
 </html>

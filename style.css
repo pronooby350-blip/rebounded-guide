@@ -484,3 +484,14 @@ input[type=range] { accent-color: var(--cyan); }
 .scale span:nth-child(4) { border-color: #38e1ff; } .scale span:nth-child(5) { border-color: #2f6bff; } .scale span:nth-child(6) { border-color: #b04dff; } .scale span:nth-child(7) { border-color: #ff3d9a; }
 .scale span.on { color: var(--fg); background: rgba(255,255,255,.06); }
 @media (max-width: 860px) { .mp-controls, .mp-stats { grid-template-columns: 1fr 1fr; } .scale { grid-template-columns: repeat(4, 1fr); } }
+
+/* ===== in-game clip slots ===== */
+.m-video { margin-top: 24px; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 16 / 7; background: repeating-linear-gradient(135deg, #070c18 0 14px, #091024 14px 28px); }
+.m-video[hidden] { display: none; }
+.m-video video { width: 100%; height: 100%; object-fit: cover; display: none; }
+.m-video.has video { display: block; }
+.m-video.has .mv-empty { display: none; }
+.mv-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; }
+.mv-empty p { color: var(--dim); font-size: 14px; }
+.mv-empty .label { color: var(--cyan); }
+[hidden] { display: none !important; }
