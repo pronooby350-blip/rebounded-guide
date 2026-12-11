@@ -42,7 +42,13 @@ function addMove(preset = {}) {
   $(".m-cd", card).value = preset.cd ?? 6;
   $(".m-speed", card).value = SPEED[type][1];
   $(".m-color", card).value = preset.color || "#ffffff";
-  (preset.vfx || []).forEach((v) => { const b = $(`.vfx-row input[value="${v}"]`, card); if (b) b.checked = true; });
+  const LEGACY = { HRP: "HumanoidRootPart", Explosion: "Ball" };
+  (preset.vfx || []).forEach((v) => { const b = $(`.limb-chips input[value="${LEGACY[v] || v}"]`, card); if (b) b.checked = true; });
+  $(".m-path", card).dataset.auto = "1";
+  $(".limb-chips", card).addEventListener("change", () => syncLimbs(card));
+  $(".ev-add", card).onclick = () => { addEvent(card, { name: "Hit", time: 0.35, fov: 85, fovTime: 0.12, hold: 0.3, shake: 3, shakeTime: 0.25 }); refresh(); };
+  $(".m-path", card).addEventListener("input", (e) => { e.target.dataset.auto = e.target.value ? "" : "1"; });
+  if (type === "shot" || type === "curve") addEvent(card, { name: "Hit", time: 0.35, fov: 85, fovTime: 0.1, hold: 0.35, shake: 4, shakeTime: 0.3 });
   card.dataset.type = type;
   $(".mc-del", card).onclick = () => { card.remove(); refresh(); };
   card.addEventListener("input", (e) => {
@@ -53,9 +59,45 @@ function addMove(preset = {}) {
     refresh();
   });
   list.appendChild(card);
-  refresh();
+  syncLimbs(card);
 }
 $("#add-move").onclick = () => addMove();
+
+// ---------- limb VFX rows + animation events ----------
+const LIMB_LABEL = { HumanoidRootPart: "Body (HRP)", RightLeg: "Right leg", LeftLeg: "Left leg", RightFoot: "Right foot", LeftFoot: "Left foot", RightArm: "Right arm", LeftArm: "Left arm" };
+function syncLimbs(card) {
+  const box = $(".limb-rows", card);
+  const want = $$(".limb-chips input:checked", card).map((b) => b.value);
+  $$(".limb-row", box).forEach((r) => { if (!want.includes(r.dataset.limb)) box.removeChild(r); });
+  want.forEach((limb) => {
+    if ($(`.limb-row[data-limb="${limb}"]`, box)) return;
+    const shot = ["shot", "curve"].includes($(".m-type", card).value);
+    const r = document.createElement("div");
+    r.className = "limb-row"; r.dataset.limb = limb;
+    r.innerHTML = `<b>${LIMB_LABEL[limb] || limb}</b>
+      <label>Mode <select class="l-mode"><option value="Emit">Emit (burst)</option><option value="Stay">Stay on</option></select></label>
+      <label class="l-count-l">Emit count <input class="l-count" type="number" min="1" max="200" value="25"></label>
+      <label>Stays for (s) <input class="l-life" type="number" min="0.1" max="30" step="0.1" value="1.5"></label>
+      <label>Plays on <input class="l-event" list="ev-names" value="${limb === "Ball" && shot ? "Hit" : "Start"}" maxlength="24"></label>`;
+    $(".l-mode", r).addEventListener("change", () => ($(".l-count-l", r).hidden = $(".l-mode", r).value === "Stay"));
+    box.appendChild(r);
+  });
+  refresh();
+}
+function addEvent(card, e) {
+  const r = document.createElement("div");
+  r.className = "ev-row";
+  r.innerHTML = `<label>Event name <input class="e-name" list="ev-names" value="${e.name}" maxlength="24"></label>
+    <label>Backup time (s) <input class="e-time" type="number" min="0" max="5" step="0.05" value="${e.time}"></label>
+    <label>FOV to <input class="e-fov" type="number" min="0" max="120" value="${e.fov}"></label>
+    <label>FOV tween (s) <input class="e-fovt" type="number" min="0.02" max="3" step="0.02" value="${e.fovTime}"></label>
+    <label>Hold (s) <input class="e-hold" type="number" min="0" max="10" step="0.05" value="${e.hold}"></label>
+    <label>Cam shake <input class="e-shake" type="range" min="0" max="10" step="0.5" value="${e.shake}"></label>
+    <label>Shake (s) <input class="e-shaket" type="number" min="0.05" max="3" step="0.05" value="${e.shakeTime}"></label>
+    <button type="button" class="ev-del" title="Remove">✕</button>`;
+  $(".ev-del", r).onclick = () => { r.parentNode.removeChild(r); refresh(); };
+  $(".ev-rows", card).appendChild(r);
+}
 
 // ---------- move code ----------
 function moveSource(type, flow) {
@@ -168,7 +210,12 @@ function read() {
     flow: $(".m-flow", c).checked,
     anim: assetId($(".m-anim", c).value),
     sound: assetId($(".m-sound", c).value),
-    vfx: $$(".vfx-row input[type=checkbox]:checked", c).map((b) => b.value),
+    path: $(".m-path", c).value.trim().replace(/^ReplicatedStorage[./]/, "").replace(/\./g, "/"),
+    limbs: $$(".limb-row", c).map((r) => ({ limb: r.dataset.limb, mode: $(".l-mode", r).value, count: +$(".l-count", r).value || 20, life: +$(".l-life", r).value || 1.5, event: clean($(".l-event", r).value, "Start") })),
+    events: $$(".ev-row", c).map((r) => ({ name: clean($(".e-name", r).value, "Hit"), time: +$(".e-time", r).value || 0, fov: +$(".e-fov", r).value || 0, fovTime: +$(".e-fovt", r).value || 0.15, hold: +$(".e-hold", r).value || 0, shake: +$(".e-shake", r).value || 0, shakeTime: +$(".e-shaket", r).value || 0.3 })),
+    iframes: +$(".m-if", c).value || 0,
+    iframesDelay: +$(".m-ifd", c).value || 0,
+    ballIframes: +$(".m-bif", c).value || 0,
     color: $(".m-color", c).value,
     punish: $(".m-punish", c).checked,
     stun: +$(".m-stun", c).value || 0,
@@ -224,6 +271,46 @@ function studioScript(d) {
   L.push("\tp.Parent = folder");
   L.push("end");
   L.push("");
+  L.push("-- finds or makes ReplicatedStorage/<path>");
+  L.push("local function folderAt(path)");
+  L.push("\tlocal node = game.ReplicatedStorage");
+  L.push('\tfor name in string.gmatch(path, "[^/]+") do');
+  L.push('\t\tlocal f = node:FindFirstChild(name) or Instance.new("Folder")');
+  L.push("\t\tf.Name = name");
+  L.push("\t\tf.Parent = node");
+  L.push("\t\tnode = f");
+  L.push("\tend");
+  L.push("\treturn node");
+  L.push("end");
+  L.push("");
+  L.push("-- one folder per limb. Keeps effects you already put in there.");
+  L.push("local function limbFx(root, limb, mode, count, life, event, hex)");
+  L.push('\tlocal f = root:FindFirstChild(limb) or Instance.new("Folder")');
+  L.push("\tf.Name = limb");
+  L.push('\tf:SetAttribute("Mode", mode) -- "Emit" = burst once, "Stay" = stays on');
+  L.push('\tf:SetAttribute("EmitCount", count)');
+  L.push('\tf:SetAttribute("Lifetime", life) -- seconds it stays on the limb');
+  L.push('\tf:SetAttribute("Event", event) -- "Start" or an animation event name');
+  L.push("\tif #f:GetChildren() == 0 then");
+  L.push("\t\tburst(f, hex)");
+  L.push('\t\tf:FindFirstChildOfClass("ParticleEmitter").Name = "Placeholder"');
+  L.push("\tend");
+  L.push("\tf.Parent = root");
+  L.push("end");
+  L.push("");
+  L.push("-- camera event: plays for the player doing the move when the animation reaches `name`");
+  L.push("local function camEvent(parent, name, time, fov, fovTime, hold, shake, shakeTime)");
+  L.push('\tlocal c = Instance.new("Configuration")');
+  L.push("\tc.Name = name");
+  L.push('\tc:SetAttribute("Time", time) -- backup: plays after this many seconds if the event never fires');
+  L.push('\tc:SetAttribute("Fov", fov)');
+  L.push('\tc:SetAttribute("FovTime", fovTime)');
+  L.push('\tc:SetAttribute("FovHold", hold)');
+  L.push('\tc:SetAttribute("Shake", shake)');
+  L.push('\tc:SetAttribute("ShakeTime", shakeTime)');
+  L.push("\tc.Parent = parent");
+  L.push("end");
+  L.push("");
   L.push("local char = T._TemplateCharacter:Clone()");
   L.push(`char.Name = ${text(d.id)}`);
   L.push(`char.Rarity.Value = ${text(d.rarity)}`);
@@ -254,7 +341,22 @@ function studioScript(d) {
     }
     if (m.anim) L.push(`\tm.Animation.AnimationId = "${m.anim}"`);
     if (m.sound) L.push(`\tm.SFX.Activate.SoundId = "${m.sound}"`);
-    m.vfx.forEach((v) => L.push(`\tburst(m.VFX.${v}, "${m.color}")`));
+    if (m.iframes > 0) { L.push(`\tnum(m.Values, "IFrames", ${m.iframes})`); L.push(`\tnum(m.Values, "IFramesDelay", ${m.iframesDelay})`); }
+    if ((m.type === "shot" || m.type === "curve") && m.ballIframes > 0) L.push(`\tnum(m.Values, "BallIFrames", ${m.ballIframes})`);
+    if (m.limbs.length) {
+      L.push(`\t-- VFX: ReplicatedStorage/${m.path}/<limb>. Swap the placeholder particles for your own 3D effects.`);
+      L.push(`\tm:SetAttribute("VfxPath", ${text(m.path)})`);
+      L.push(`\tlocal vfxRoot = folderAt(${text(m.path)})`);
+      m.limbs.forEach((l) => {
+        L.push(`\tlimbFx(vfxRoot, ${text(l.limb)}, ${text(l.mode)}, ${l.count}, ${l.life}, ${text(l.event)}, "${m.color}")`);
+      });
+    }
+    if (m.events.length) {
+      L.push('\tlocal events = Instance.new("Folder")');
+      L.push('\tevents.Name = "Events"');
+      m.events.forEach((e) => L.push(`\tcamEvent(events, ${text(e.name)}, ${e.time}, ${e.fov}, ${e.fovTime}, ${e.hold}, ${e.shake}, ${e.shakeTime})`));
+      L.push("\tevents.Parent = m");
+    }
     L.push(`\tm.move.Source = [==[\n${moveSource(m.type, m.flow)}\n]==]`);
     L.push("\tm.Parent = char.Moves");
     L.push("end");
@@ -307,7 +409,8 @@ function tree(d) {
     L.push(`${p}├─ Values/   Keybind, Cooldown, Speed = ${m.speed}`);
     L.push(`${p}├─ Animation ${m.anim || "(empty)"}`);
     L.push(`${p}├─ SFX/Activate ${m.sound || "(empty)"}`);
-    L.push(`${p}├─ VFX/ ${m.vfx.length ? m.vfx.join(", ") : "(none)"}`);
+    L.push(`${p}├─ VFX → ReplicatedStorage/${m.path}/ ${m.limbs.length ? m.limbs.map((l) => `${l.limb} (${l.mode}, ${l.life}s, on ${l.event})`).join(", ") : "(none)"}`);
+    if (m.events.length) L.push(`${p}├─ Events/ ${m.events.map((e) => e.name).join(", ")}`);
     L.push(`${p}└─ move`);
   });
   const f = d.flow;
@@ -551,6 +654,8 @@ function refresh() {
     $(".m-speed-l", c).textContent = SPEED[t][0];
     $(".m-speed-o", c).textContent = $(".m-speed", c).value;
     $(".m-explain", c).textContent = EXPLAIN[t];
+    const pathIn = $(".m-path", c);
+    if (pathIn.dataset.auto) pathIn.value = `Skills/${clean($("#s-id").value, "MyStyle")}/${clean($(".m-name", c).value, "Move")}`;
     const isShot = t === "shot" || t === "curve";
     $$(".shot-only", c).forEach((e) => (e.hidden = !isShot));
     $$(".counter-only", c).forEach((e) => (e.hidden = t !== "counter"));
