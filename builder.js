@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const SPEED = {
   dash: ["Dash speed", 90], steal: ["Lunge speed", 70], dribble: ["Side-step speed", 60],
-  shot: ["Shot speed", 210], curve: ["Shot speed", 190], predict: ["Predicted shot speed", 140], custom: ["Speed", 50],
+  shot: ["Shot speed", 210], curve: ["Shot speed", 190], predict: ["Duration (s)", 30], custom: ["Speed", 50],
 };
 const EXPLAIN = {
   dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
@@ -12,7 +12,7 @@ const EXPLAIN = {
   dribble: "Only works with the ball. Side-steps left or right at random and makes you untackleable for 0.5s. Lesson 03.",
   shot: "Plays the animation and kicks on its \"Hit\" event (or after 0.35s if it has none). Aiming higher adds up to 30% power. Works off a loose ball within 20 studs. Lesson 05.",
   curve: "Kicks on the animation's \"Hit\" event, aims 20° right, then bends hard back left in the air. Great for going round a keeper. Lesson 05 task.",
-  predict: "Like Isagi's Meta Vision. Draws the ball's predicted path and spins a marker where it will land. Ball loose or flying: predicts its real path. You have the ball: predicts a shot where you aim. Best on T.",
+  predict: "Like Isagi's Meta Vision. Turns on for the duration you set (slider). While on, every time the ball is shot or loose you see its real path and a spinning marker where it lands. Hidden while someone has the ball. Best on T.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
 const STARTERS = [
@@ -88,62 +88,16 @@ function moveSource(type, flow) {
   return `${head}return {\n\tRun = function(ctx)\n${body}\n\tend,\n}`;
 }
 
-const PREDICT_SRC = `-- T SPECIAL: predicts the ball's path and marks where it will land.
-local Values = game.ReplicatedStorage.Values
-local Fx = game.ReplicatedStorage.BLFramework.Remotes.Fx
-
-local STEP = 1 / 30
-local MAX_TIME = 3
-
-local function predict(pos, vel, curve, ignore, gravityScale)
-	local gravity = workspace.Gravity * (gravityScale or 1)
-	local bounce = Values:FindFirstChild("ball_bounce") and Values.ball_bounce.Value or 0.72
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = ignore
-
-	local points, landing = { pos }, nil
-	local t = 0
-	while t < MAX_TIME do
-		vel += (Vector3.new(0, -gravity, 0) + curve) * STEP
-		local hit = workspace:Raycast(pos, vel * STEP, params)
-		if hit then
-			pos = hit.Position + hit.Normal * 0.5
-			if not landing and hit.Normal.Y > 0.6 then
-				landing = hit.Position
-			end
-			vel = (vel - 2 * vel:Dot(hit.Normal) * hit.Normal) * bounce
-			curve = Vector3.zero
-		else
-			pos += vel * STEP
-		end
-		table.insert(points, pos)
-		t += STEP
-		if landing and vel.Magnitude < 8 then
-			break
-		end
-	end
-	return points, landing
-end
+const PREDICT_SRC = `-- T SPECIAL: META VISION
+-- Turns on for Values.Duration seconds (default 30). While it's on, you see the ball's real path
+-- and a spinning marker where it lands, but only when the ball has been shot or nobody has it.
+-- The moment someone picks the ball up, the path disappears until it's loose again.
+-- Change Values/Duration to make it last longer or shorter.
 
 return {
 	Run = function(ctx)
-		local ball = ctx.Ball
-		local pos, vel, curve
-		if ctx.HasBall or (ball.vel and ball.vel.Magnitude < 2) then
-			pos = ctx.Root.Position + ctx.Aim * 3
-			vel = ctx.Aim * ctx.Values.Speed
-			curve = Vector3.zero
-		else
-			pos, vel, curve = ball.pos, ball.vel, ball.curve or Vector3.zero
-		end
-		local ignore = { ctx.Character }
-		if ball.part then
-			table.insert(ignore, ball.part)
-		end
-		local scale = if ctx.HasBall then 1 else ball.gravityScale
-		local points, landing = predict(pos, vel, curve, ignore, scale)
-		Fx:FireClient(ctx.Player, "predict", points, landing, 2.5)
+		local duration = ctx.Values.Duration or 30
+		ctx.Player:SetAttribute("MetaVisionUntil", workspace:GetServerTimeNow() + duration)
 		return true
 	end,
 }`;
@@ -229,6 +183,7 @@ function studioScript(d) {
     L.push(`\tnum(m.Values, "Keybind", ${m.key})`);
     L.push(`\tnum(m.Values, "Cooldown", ${m.cd})`);
     L.push(`\tnum(m.Values, "Speed", ${m.speed})`);
+    if (m.type === "predict") L.push(`\tnum(m.Values, "Duration", ${m.speed})`);
     if (m.type === "shot" || m.type === "curve") {
       L.push('\tlocal hitWait = m.Values:FindFirstChild("WaitForHit") or Instance.new("BoolValue")');
       L.push('\thitWait.Name = "WaitForHit"');
@@ -444,8 +399,10 @@ function drawMovePreview(card, type) {
     const v = speed, r = (12 * Math.PI) / 180, gr = 196.2;
     const land = (2 * v * Math.sin(r) * v * Math.cos(r)) / gr;
     score = cd < 6 ? 4 : cd < 10 ? 3 : 2;
-    why = `Shows the path for 2.5s and marks the landing ~${Math.round(land)} studs away for a shot like yours. ${cd < 6 ? "A short cooldown lets players see every shot coming." : "Good cooldown for a vision move."}`;
-    stats = [["Shows for", "2.5s"], ["Lands at", Math.round(land) + " st"], ["Marker", "spins"], ["Who sees", "only you"]];
+    const dur = speed;
+    score = dur > cd ? 5 : dur > cd * 0.8 ? 4 : dur > cd * 0.4 ? 3 : 2;
+    why = `On for ${dur}s, every ${cd}s. ${dur >= cd ? "It never turns off: make the cooldown longer than the duration." : dur > cd * 0.8 ? "Almost always on." : "Good balance between on and off."}`;
+    stats = [["On for", dur + "s"], ["Cooldown", cd + "s"], ["Uptime", Math.min(100, Math.round((dur / Math.max(cd, 1)) * 100)) + "%"], ["Who sees", "only you"]];
   } else if (type === "custom") {
     score = 2; why = "Custom code: nothing to preview until you write it."; stats = [["—", "—"], ["—", "—"], ["—", "—"], ["—", "—"]];
   } else {
