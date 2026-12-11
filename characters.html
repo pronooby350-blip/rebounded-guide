@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebounded — Characters Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html">REBOUNDED</a>
+    <nav>
+      <a href="index.html" class="ext">&larr; Abilities</a>
+      <a href="#create">Create</a>
+      <a href="#moves">Moves</a>
+      <a href="#flow">Flow</a>
+      <a href="#assets">Assets</a>
+      <a href="#balance">Balance</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero wrap">
+  <div class="hero-text">
+    <p class="label">Guide 02 — Characters</p>
+    <h1>Make your<br>own players.</h1>
+    <p class="lead">A character is one folder: a rarity, up to four moves and a flow. Build it, give it a look, balance it, ship it.</p>
+    <a class="btn" href="#create">Start</a>
+  </div>
+  <div class="hero-card">
+    <div class="card-top"><span class="label">Steps</span><span class="label" id="check-text">0 / 8 done</span></div>
+    <div class="progress"><i id="check-bar"></i></div>
+    <ol class="toc">
+      <li><a href="#create"><span>01</span>Create</a></li>
+      <li><a href="#moves"><span>02</span>Moves</a></li>
+      <li><a href="#flow"><span>03</span>Flow</a></li>
+      <li><a href="#assets"><span>04</span>Assets</a></li>
+      <li><a href="#balance"><span>05</span>Balance</a></li>
+    </ol>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>CREATE</span><i></i><span class="o">MOVES</span><i></i><span>FLOW</span><i></i><span class="o">BALANCE</span><i></i>
+    <span>CREATE</span><i></i><span class="o">MOVES</span><i></i><span>FLOW</span><i></i><span class="o">BALANCE</span><i></i>
+  </div>
+</div>
+
+<!-- CREATE -->
+<section id="create" class="wrap block lesson" data-art="images/create.png">
+  <div class="lesson-head reveal">
+    <p class="label">01 — Create</p>
+    <h2>New character</h2>
+    <p>Every folder inside <code>Characters</code> is a playable character. Its name is also its chat command.</p>
+  </div>
+
+  <div class="cols">
+    <div class="reveal">
+      <h4 class="label">Process</h4>
+      <ol class="process">
+        <li>In Explorer open <code>ReplicatedStorage › BLFramework › Templates</code>.</li>
+        <li>Copy <code>_TemplateCharacter</code> and paste it into <code>Characters</code>.</li>
+        <li>Rename it, e.g. <code>Bachira</code>. No spaces.</li>
+        <li>Set <code>Rarity</code> (any text: Common, Rare, World Class…).</li>
+        <li>Press Play and type <code>;bachira</code>. You're now that character.</li>
+      </ol>
+    </div>
+    <div class="reveal">
+      <h4 class="label">Folder</h4>
+<pre>Characters/
+└─ <b>Bachira</b>/
+   ├─ Rarity        "World Class"
+   ├─ Moves/        up to 4 moves (keys 1–4)
+   └─ Flow/
+      ├─ Values/    Duration, SpeedBonus, PowerMultiplier, ChargeRate, FOV
+      ├─ Animation
+      ├─ SFX/
+      ├─ VFX/       HRP, Aura
+      └─ flow       OnStart / OnEnd</pre>
+    </div>
+  </div>
+
+  <div class="task reveal">
+    <p class="label">Task</p>
+    <h3>Two characters</h3>
+    <p>Make two new characters and switch between them in-game with chat.</p>
+    <label class="done"><input type="checkbox" data-task="c-create"><span>Mark as done</span></label>
+  </div>
+</section>
+
+<!-- MOVES -->
+<section id="moves" class="wrap block lesson" data-art="images/moves.png">
+  <div class="lesson-head reveal">
+    <p class="label">02 — Moves</p>
+    <h2>Give them a kit</h2>
+    <p>Up to four moves, one per key. A good kit has one of each job.</p>
+  </div>
+
+  <div class="kit reveal">
+    <div><span class="label">Key 1</span><h3>Shot</h3><p>The finisher. <a href="index.html#shot">Lesson</a></p></div>
+    <div><span class="label">Key 2</span><h3>Dribble</h3><p>Beat a defender. <a href="index.html#dribble">Lesson</a></p></div>
+    <div><span class="label">Key 3</span><h3>Dash</h3><p>Get into space. <a href="index.html#dash">Lesson</a></p></div>
+    <div><span class="label">Key 4</span><h3>Steal</h3><p>Win the ball back. <a href="index.html#steal">Lesson</a></p></div>
+  </div>
+
+  <div class="cols">
+    <div class="reveal">
+      <h4 class="label">Process</h4>
+      <ol class="process">
+        <li>Copy <code>Templates/_TemplateMove</code> into the character's <code>Moves</code>.</li>
+        <li>Rename it, set <code>Values/Keybind</code>.</li>
+        <li>Write the <code>move</code> script, or generate one with the <a href="index.html#builder">move builder</a>.</li>
+        <li>Two moves on the same key? Only the first one found runs. Keep keys unique.</li>
+      </ol>
+    </div>
+    <div class="reveal">
+      <h4 class="label">Sharing code between moves</h4>
+      <p class="small">Put a helper in a ModuleScript inside the character folder and require it from any move:</p>
+<pre class="code"><code>-- Characters/Bachira/Kit (ModuleScript)
+return {
+	Forward = function(ctx)
+		local look = ctx.Root.CFrame.LookVector
+		return Vector3.new(look.X, 0, look.Z).Unit
+	end,
+}
+
+-- in any Bachira move
+local Kit = require(script.Parent.Parent.Parent.Kit)
+ctx.Dash(Kit.Forward(ctx), 80, 0.2)</code></pre>
+    </div>
+  </div>
+
+  <div class="task reveal">
+    <p class="label">Task</p>
+    <h3>Full kit</h3>
+    <p>Give one character all four jobs: a shot, a dribble, a dash and a steal.</p>
+    <label class="done"><input type="checkbox" data-task="c-moves"><span>Mark as done</span></label>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section id="flow" class="wrap block lesson" data-art="images/flowchar.png">
+  <div class="lesson-head reveal">
+    <p class="label">03 — Flow</p>
+    <h2>Their flow</h2>
+    <p>Flow is what makes a character feel different. Same kit, different flow, different player.</p>
+  </div>
+
+  <div class="table reveal">
+    <div><code>Duration</code><span>how long it lasts (seconds)</span></div>
+    <div><code>SpeedBonus</code><span>extra walk speed</span></div>
+    <div><code>PowerMultiplier</code><span>every shot × this (ctx.Power)</span></div>
+    <div><code>ChargeRate</code><span>how fast the bar fills (1 = normal)</span></div>
+    <div><code>FOV</code><span>camera zoom while active</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="reveal">
+      <h4 class="label">Flow ideas</h4>
+      <ol class="process">
+        <li><b>Speedster:</b> SpeedBonus 12, PowerMultiplier 1.0, short Duration.</li>
+        <li><b>Striker:</b> PowerMultiplier 1.4, SpeedBonus 2.</li>
+        <li><b>Engine:</b> ChargeRate 1.6 — gets flow often, weaker each time.</li>
+        <li><b>Wall:</b> OnStart turns on i-frames for the whole flow.</li>
+      </ol>
+    </div>
+    <div class="reveal">
+      <h4 class="label">Wall example (flow script)</h4>
+<pre class="code"><code>return {
+	OnStart = function(ctx)
+		ctx.Character:SetAttribute("IFrame", true)
+	end,
+
+	OnEnd = function(ctx)
+		ctx.Character:SetAttribute("IFrame", nil)
+	end,
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="task reveal">
+    <p class="label">Task</p>
+    <h3>Pick a flow</h3>
+    <p>Give your character one of the four flow ideas and test it with <code>;flow</code> then G.</p>
+    <label class="done"><input type="checkbox" data-task="c-flow"><span>Mark as done</span></label>
+  </div>
+</section>
+
+<!-- ASSETS -->
+<section id="assets" class="wrap block lesson" data-art="images/assets.png">
+  <div class="lesson-head reveal">
+    <p class="label">04 — Assets</p>
+    <h2>Animations, sound, VFX</h2>
+    <p>Every move and every flow has the same three slots.</p>
+  </div>
+
+  <div class="steps three">
+    <div class="step reveal"><span>A</span><h3>Animation</h3><p>Paste the id into the <code>Animation</code> object. It plays on the user.</p></div>
+    <div class="step reveal"><span>B</span><h3>Sound</h3><p>Put a <code>Sound</code> inside <code>SFX</code>. The first one plays.</p></div>
+    <div class="step reveal"><span>C</span><h3>VFX</h3><p>Drop particles in the <code>VFX</code> folders. They burst automatically.</p></div>
+  </div>
+
+  <div class="table reveal mt">
+    <div><code>VFX/Ball</code><span>on the ball</span></div>
+    <div><code>VFX/BallAim</code><span>on the ball (aim trail)</span></div>
+    <div><code>VFX/Explosion</code><span>on the ball (impact)</span></div>
+    <div><code>VFX/RightLeg</code><span>on the right foot</span></div>
+    <div><code>VFX/HRP</code><span>on the player</span></div>
+    <div><code>Flow/VFX/Aura</code><span>stays on the player during flow</span></div>
+  </div>
+
+  <div class="note reveal">
+    <p class="label">Ownership</p>
+    <p>Animations and sounds only load if the game's owner (you or your group) owns them, or they're public. If something is silent, that's almost always why.</p>
+  </div>
+
+  <div class="note reveal">
+    <p class="label">Swap without editing</p>
+    <p>Add a string attribute <code>SpoofId</code> to any Animation or Sound. It replaces the id at runtime.</p>
+  </div>
+
+  <div class="task reveal">
+    <p class="label">Task</p>
+    <h3>Make it feel good</h3>
+    <p>Give one move an animation, a sound and a burst of particles on the ball.</p>
+    <details><summary>Hint</summary><p>Set an <code>EmitCount</code> attribute on the ParticleEmitter for how many particles it bursts (default 20).</p></details>
+    <label class="done"><input type="checkbox" data-task="c-assets"><span>Mark as done</span></label>
+  </div>
+</section>
+
+<!-- BALANCE -->
+<section id="balance" class="wrap block lesson" data-art="images/balance.png">
+  <div class="lesson-head reveal">
+    <p class="label">05 — Balance</p>
+    <h2>Tune the numbers</h2>
+    <p>Move the sliders to see how a shot changes. Use it to pick starting values.</p>
+  </div>
+
+  <div class="tuner reveal">
+    <div class="t-form">
+      <label>ShotSpeed <input id="t-speed" type="range" min="60" max="260" value="150"><output id="t-speed-o">150</output></label>
+      <label>Aim angle <input id="t-angle" type="range" min="0" max="45" value="15"><output id="t-angle-o">15°</output></label>
+      <label>PowerMultiplier <input id="t-power" type="range" min="1" max="1.6" step="0.05" value="1"><output id="t-power-o">1.00</output></label>
+      <label>Cooldown <input id="t-cd" type="range" min="1" max="20" value="6"><output id="t-cd-o">6s</output></label>
+    </div>
+    <div class="t-out">
+      <canvas id="t-canvas" width="560" height="220"></canvas>
+      <div class="t-stats">
+        <div><span class="label">Distance</span><b id="t-dist">0</b></div>
+        <div><span class="label">Peak height</span><b id="t-peak">0</b></div>
+        <div><span class="label">Rating</span><b id="t-rate">—</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table reveal mt">
+    <div><b>Rule of thumb</b><span></span></div>
+    <div><span>Strong move</span><span>longer cooldown (8–15s)</span></div>
+    <div><span>Utility (dash, dribble)</span><span>short cooldown (2–5s)</span></div>
+    <div><span>Steal</span><span>miss = still on cooldown, so the risk is real</span></div>
+    <div><span>Flow</span><span>Duration × PowerMultiplier is the real strength</span></div>
+  </div>
+
+  <div class="task reveal">
+    <p class="label">Task</p>
+    <h3>Play-test</h3>
+    <p>Play a match against a friend with your character. Change one number at a time until it feels fair.</p>
+    <label class="done"><input type="checkbox" data-task="c-balance"><span>Mark as done</span></label>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist" class="wrap block">
+  <p class="label reveal">06 — Ship it</p>
+  <h2 class="reveal">Release checklist</h2>
+  <div class="checklist reveal">
+    <label><input type="checkbox" data-task="c-k1"><span>Name has no spaces, chat command works</span></label>
+    <label><input type="checkbox" data-task="c-k2"><span>Every key 1–4 does something, no duplicates</span></label>
+    <label><input type="checkbox" data-task="c-k3"><span>All animations and sounds owned by the game</span></label>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo">REBOUNDED</p>
+      <p class="small"><a href="index.html">Ability guide</a> · Characters guide</p>
+    </div>
+    <div>
+      <p class="label">Credits</p>
+      <p>sul3211 <span class="dim">— Discord @sul3211</span></p>
+      <p>deadinsaid66 <span class="dim">— Discord deadinsaid66</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
