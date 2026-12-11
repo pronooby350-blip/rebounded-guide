@@ -13,7 +13,7 @@ const EXPLAIN = {
   shot: "Plays the animation and kicks on its \"Hit\" event (or after 0.35s if it has none). Aiming higher adds up to 30% power. Works off a loose ball within 20 studs. Lesson 05.",
   curve: "Kicks on the animation's \"Hit\" event, aims 20° right, then bends hard back left in the air. Great for going round a keeper. Lesson 05 task.",
   predict: "Like Isagi's Meta Vision. Turns on for the duration you set (slider). While on, every time the ball is shot or loose you see its real path and a spinning marker where it lands. Hidden while someone has the ball. Best on T.",
-  counter: "Only with the ball. Opens a counter window: if someone slides into you during it, you dodge to the side and keep the ball. With 'Punish' on, the tackler is stunned. If nobody tackles, nothing happens but the cooldown still runs.",
+  counter: "Only with the ball. Opens a counter window: if someone slides into you during it, you dodge to the side and keep the ball. With 'Punish' on, the tackler is stunned. If nobody tackles, there's no punishment: no cooldown, no stun, you can use it again straight away.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
 const STARTERS = [
@@ -146,7 +146,8 @@ return {
 			end
 			task.wait()
 		until os.clock() - started >= v.Window
-		return true
+		-- missed (nobody tackled): no punishment, no cooldown, use it again straight away
+		return false
 	end,
 }`;
 }
