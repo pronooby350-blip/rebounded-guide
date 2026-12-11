@@ -18,6 +18,7 @@ const STARTERS = [
   { name: "MonsterDribble", type: "dribble", key: "1", cd: 5, vfx: ["Ball", "RightLeg"], color: "#ffd23f" },
   { name: "Roulette", type: "dash", key: "2", cd: 4, vfx: ["HRP"], color: "#ffffff" },
   { name: "SnapShot", type: "curve", key: "3", cd: 10, vfx: ["Ball", "Explosion"], color: "#ffd23f" },
+  { name: "MonsterInstinct", type: "dribble", key: "5", cd: 14, vfx: ["HRP"], color: "#ff3d9a" },
 ];
 
 const clean = (s, fallback) => (s || "").replace(/[^A-Za-z0-9_]/g, "") || fallback;
@@ -118,7 +119,8 @@ function read() {
 }
 
 // ---------- generate ----------
-const SLOT = { 1: "One", 2: "Two", 3: "Three", 4: "Four" };
+const SLOT = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "T" };
+const KEYNAME = (k) => (k == 5 ? "T" : String(k));
 
 function studioScript(d) {
   const L = [];
@@ -157,7 +159,7 @@ function studioScript(d) {
   L.push(`char.Rarity.Value = ${text(d.rarity)}`);
   L.push("");
   d.moves.forEach((m) => {
-    L.push(`-- ${m.name} (${m.type}, key ${m.key})`);
+    L.push(`-- ${m.name} (${m.type}, key ${KEYNAME(m.key)})`);
     L.push("do");
     L.push("\tlocal m = T._TemplateMove:Clone()");
     L.push(`\tm.Name = ${text(m.name)}`);
@@ -204,7 +206,7 @@ function studioScript(d) {
 function infoEntry(d) {
   const L = [`${d.id} = {`, `\tName = ${text(d.title)},`, `\tRarity = ${text(d.rarity)},`, `\tFlowName = ${text(d.flowName)},`, "\tMoveset = {"];
   [...d.moves].sort((a, b) => a.key - b.key).forEach((m) => {
-    L.push(`\t\t["${SLOT[m.key]}"] = {Name = ${text(m.name.replace(/([a-z])([A-Z])/g, "$1 $2"))}, Key = "${m.key}"},`);
+    L.push(`\t\t["${SLOT[m.key]}"] = {Name = ${text(m.name.replace(/([a-z])([A-Z])/g, "$1 $2"))}, Key = "${KEYNAME(m.key)}"},`);
   });
   L.push("\t},", "},");
   return L.join("\n");
@@ -214,7 +216,7 @@ function tree(d) {
   const L = ["BLFramework/Characters/", `└─ ${d.id}/`, `   ├─ Rarity = "${d.rarity}"`, "   ├─ Moves/"];
   d.moves.forEach((m, i) => {
     const last = i === d.moves.length - 1;
-    L.push(`   │  ${last ? "└─" : "├─"} ${m.name}/   key ${m.key} · ${m.type} · ${m.cd}s`);
+    L.push(`   │  ${last ? "└─" : "├─"} ${m.name}/   key ${KEYNAME(m.key)} · ${m.type} · ${m.cd}s`);
     const p = `   │  ${last ? "   " : "│  "}`;
     L.push(`${p}├─ Values/   Keybind, Cooldown, Speed = ${m.speed}`);
     L.push(`${p}├─ Animation ${m.anim || "(empty)"}`);
@@ -228,6 +230,110 @@ function tree(d) {
   return L.join("\n");
 }
 
+// ---------- ball preview ----------
+// Same numbers the framework uses: gravity 196.2, bounce 0.72, ground friction 1.4/s.
+const G = 196.2, BOUNCE = 0.72, FRICTION = 1.4, GOAL_W = 12, GOAL_H = 8, POWER_FLOW = 1.25;
+const RATINGS = [
+  ["Impossible to score", "#ff4d6d"], ["Too weak", "#ff8a3d"], ["Weak", "#ffcf3a"], ["Fair", "#8ee36b"],
+  ["Strong", "#38e1ff"], ["Too strong", "#2f6bff"], ["Too powerful", "#b04dff"], ["Impossible to save", "#ff3d9a"],
+];
+
+function simulate(type, speed, aimDeg, goalDist, flow) {
+  const minA = 2, maxA = type === "curve" ? 25 : 35;
+  const ang = Math.min(Math.max(aimDeg, minA), maxA);
+  const height01 = (ang - minA) / (maxA - minA);
+  let v = speed * (flow ? POWER_FLOW : 1) * (type === "shot" ? 1 + height01 * 0.3 : 1);
+  const r = (ang * Math.PI) / 180;
+  const turn = type === "curve" ? (-12 * Math.PI) / 180 : 0;   // aim right
+  let vx = v * Math.cos(r) * Math.cos(turn), vz = v * Math.cos(r) * Math.sin(turn), vy = v * Math.sin(r);
+  const curve = type === "curve" ? 90 : 0;                       // pushes left
+  let x = 0, y = 0.5, z = 0, t = 0;
+  const pts = [[x, y, z]];
+  let cross = null, peak = 0;
+  const dt = 1 / 120;
+  while (t < 4) {
+    const flat = Math.hypot(vx, vz) || 1;
+    vx += (-vz / flat) * curve * dt;
+    vz += (vx / flat) * curve * dt;
+    vy -= G * 0.6 * dt;
+    x += vx * dt; y += vy * dt; z += vz * dt; t += dt;
+    if (y <= 0.5) { y = 0.5; if (vy < -8) vy = -vy * BOUNCE; else vy = 0; const f = Math.max(0, 1 - FRICTION * dt); vx *= f; vz *= f; }
+    peak = Math.max(peak, y);
+    pts.push([x, y, z]);
+    if (!cross && x >= goalDist) cross = { t, y, z };
+    if (x > goalDist + 20 || Math.hypot(vx, vz) < 3) break;
+  }
+  const zs = pts.map((p) => p[2]);
+  return { pts, cross, peak, bend: Math.max(...zs) - Math.min(...zs) };
+}
+
+function rate(sim, cd) {
+  const c = sim.cross;
+  if (!c) return [1, "Stops before the goal line. Raise the speed or move closer."];
+  if (c.y > GOAL_H) return [0, `Goes over the bar (${c.y.toFixed(1)} studs high). Aim lower or lower the max angle.`];
+  if (Math.abs(c.z) > GOAL_W) return [0, `Misses wide by ${(Math.abs(c.z) - GOAL_W).toFixed(1)} studs. Less curve or less turn.`];
+  let i = c.t > 2.2 ? 1 : c.t > 1.6 ? 2 : c.t > 1.15 ? 3 : c.t > 0.85 ? 4 : c.t > 0.62 ? 5 : c.t > 0.45 ? 6 : 7;
+  let why = `Reaches the goal in ${c.t.toFixed(2)}s. `;
+  if (i >= 5 && cd < 8) { i = Math.min(i + 1, 7); why += `A ${cd}s cooldown on a shot this fast makes it worse. `; }
+  else if (i >= 5 && cd >= 14) { i -= 1; why += `The long ${cd}s cooldown balances it a bit. `; }
+  why += i >= 6 ? "Keepers can't react in time." : i === 5 ? "Hard to save, fine for a flow or rare move." : i >= 3 ? "Saveable with good timing." : "Easy for the keeper.";
+  return [i, why];
+}
+
+function drawPreview(card, type) {
+  const speed = +$(".m-speed", card).value, cd = +$(".m-cd", card).value || 0;
+  const aim = +$(".m-aim", card).value, goal = +$(".m-goal", card).value, flow = $(".m-inflow", card).value === "1";
+  $(".m-aim-o", card).textContent = aim + "°";
+  $(".m-goal-o", card).textContent = goal + " studs";
+  const sim = simulate(type, speed, aim, goal, flow);
+  const [ri, why] = rate(sim, cd);
+  const [label, col] = RATINGS[ri];
+  $(".m-rate-v", card).textContent = label;
+  $(".mp-rate", card).style.setProperty("--rc", col);
+  $(".mp-why", card).textContent = why;
+  $$(".scale span", card).forEach((s, i) => s.classList.toggle("on", RATINGS[ri][0].startsWith("Impossible to score") ? false : i === ri - 1));
+  $(".m-time", card).textContent = sim.cross ? sim.cross.t.toFixed(2) + "s" : "no";
+  $(".m-peak", card).textContent = sim.peak.toFixed(1) + " st";
+  $(".m-bend", card).textContent = type === "curve" ? sim.bend.toFixed(1) + " st" : "none";
+  $(".m-keeper", card).textContent = ri >= 6 ? "no chance" : ri === 5 ? "barely" : ri >= 3 ? "can save" : sim.cross ? "easy save" : "—";
+
+  const cv = $(".m-cv", card), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const pad = 34, half = H / 2, maxX = goal + 20;
+  const sx = (x) => pad + (x / maxX) * (W - pad * 2);
+  const panel = (y0, title) => {
+    g.fillStyle = "#0a1222"; g.fillRect(pad - 10, y0 + 8, W - pad * 2 + 20, half - 16);
+    g.fillStyle = "#7f8aa3"; g.font = "600 13px JetBrains Mono, monospace"; g.fillText(title, pad, y0 + 30);
+  };
+  // SIDE VIEW
+  panel(0, "SIDE VIEW");
+  const groundY = half - 26, hs = Math.min((half - 70) / Math.max(sim.peak, GOAL_H + 2), 9);
+  g.strokeStyle = "#1f2a40"; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, groundY); g.lineTo(W - pad, groundY); g.stroke();
+  g.strokeStyle = "#eef3ff"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(sx(goal), groundY); g.lineTo(sx(goal), groundY - GOAL_H * hs); g.lineTo(sx(goal) + 18, groundY - GOAL_H * hs); g.stroke();
+  // TOP VIEW
+  panel(half, "TOP VIEW");
+  const midZ = half + half / 2 + 6, zs = Math.min((half / 2 - 30) / Math.max(GOAL_W + 4, sim.bend + 4, ...sim.pts.map((p) => Math.abs(p[2]) + 2)), 6);
+  g.strokeStyle = "#1f2a40"; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(pad, midZ); g.lineTo(W - pad, midZ); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = "#eef3ff"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(sx(goal), midZ - GOAL_W * zs); g.lineTo(sx(goal), midZ + GOAL_W * zs); g.stroke();
+  g.fillStyle = "#eef3ff"; [-1, 1].forEach((s) => g.fillRect(sx(goal) - 3, midZ + s * GOAL_W * zs - 3, 6, 6));
+  // paths
+  const grad = g.createLinearGradient(pad, 0, W - pad, 0); grad.addColorStop(0, "#2f6bff"); grad.addColorStop(1, col);
+  g.strokeStyle = grad; g.lineWidth = 2.5; g.shadowColor = col; g.shadowBlur = 10;
+  g.beginPath(); sim.pts.forEach((p, i) => { const X = sx(p[0]), Y = groundY - p[1] * hs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+  g.beginPath(); sim.pts.forEach((p, i) => { const X = sx(p[0]), Y = midZ - p[2] * zs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+  g.shadowBlur = 0;
+  // ball + player markers
+  g.fillStyle = "#eef3ff";
+  [[groundY - 0.5 * hs], [midZ]].forEach(([Y]) => { g.beginPath(); g.arc(sx(0), Y, 5, 0, 7); g.fill(); });
+  if (sim.cross) {
+    g.fillStyle = col;
+    g.beginPath(); g.arc(sx(goal), groundY - sim.cross.y * hs, 6, 0, 7); g.fill();
+    g.beginPath(); g.arc(sx(goal), midZ - sim.cross.z * zs, 6, 0, 7); g.fill();
+  }
+}
+
 // ---------- warnings + refresh ----------
 function refresh() {
   $$(".move-card", list).forEach((c, i) => {
@@ -236,6 +342,9 @@ function refresh() {
     $(".m-speed-l", c).textContent = SPEED[t][0];
     $(".m-speed-o", c).textContent = $(".m-speed", c).value;
     $(".m-explain", c).textContent = EXPLAIN[t];
+    const isShot = t === "shot" || t === "curve";
+    $(".m-preview", c).hidden = !isShot;
+    if (isShot) drawPreview(c, t);
   });
   $("#add-move").hidden = list.children.length >= 4;
   [["f-dur", 0], ["f-speed", 0], ["f-power", 2], ["f-charge", 1], ["f-fov", 0]].forEach(([id, dp]) => {

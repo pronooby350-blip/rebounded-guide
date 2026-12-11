@@ -98,7 +98,7 @@
           <option value="custom">Custom (empty)</option>
         </select>
       </label>
-      <label>Key <select class="m-key"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Key <select class="m-key"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">T (special)</option></select></label>
       <label>Cooldown (s) <input class="m-cd" type="number" min="0" step="0.5" value="6"></label>
       <label><span class="m-speed-l">Speed</span><input class="m-speed" type="range" min="20" max="260" value="90"><output class="m-speed-o">90</output></label>
       <label class="check"><input type="checkbox" class="m-flow"> Stronger in flow</label>
@@ -106,6 +106,26 @@
       <label>Sound id <small>optional</small><input class="m-sound" placeholder="rbxassetid://..." maxlength="40"></label>
     </div>
     <p class="m-explain"></p>
+    <div class="m-preview">
+      <div class="mp-head">
+        <span class="label">Ball preview</span>
+        <span class="mp-rate"><i></i><b class="m-rate-v">Fair</b></span>
+      </div>
+      <canvas class="m-cv" width="900" height="380"></canvas>
+      <div class="mp-controls">
+        <label>Aim height <input class="m-aim" type="range" min="0" max="35" value="10"><output class="m-aim-o">10°</output></label>
+        <label>Distance to goal <input class="m-goal" type="range" min="30" max="180" value="80"><output class="m-goal-o">80</output></label>
+        <label>Flow <select class="m-inflow"><option value="0">Off</option><option value="1">On (×Power)</option></select></label>
+      </div>
+      <div class="mp-stats">
+        <div><span class="label">Reaches goal</span><b class="m-time">—</b></div>
+        <div><span class="label">Peak height</span><b class="m-peak">—</b></div>
+        <div><span class="label">Curve</span><b class="m-bend">—</b></div>
+        <div><span class="label">Keeper</span><b class="m-keeper">—</b></div>
+      </div>
+      <p class="mp-why"></p>
+      <div class="scale"><span>Too weak</span><span>Weak</span><span>Fair</span><span>Strong</span><span>Too strong</span><span>Too powerful</span><span>Unsaveable</span></div>
+    </div>
     <div class="vfx-row">
       <span class="label">VFX</span>
       <label class="chip"><input type="checkbox" value="Ball"><span>Ball</span></label>
@@ -186,7 +206,7 @@
     <div class="step reveal"><span>2</span><h3>Paste</h3><p>Copy the <b>Studio script</b> tab, paste it into the bar, press <b>Enter</b>.</p></div>
     <div class="step reveal hl"><span>3</span><h3>CharactersInfo</h3><p>Copy the <b>CharactersInfo entry</b> tab and paste it into <code>Shared.CharactersInfo</code>.</p></div>
     <div class="step reveal"><span>4</span><h3>Check</h3><p>Output says <code>Built Bachira</code>. The folder is in <code>BLFramework › Characters</code>.</p></div>
-    <div class="step reveal"><span>5</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys.</p></div>
+    <div class="step reveal"><span>5</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys (1–4 and T).</p></div>
   </div>
 
   <div class="must reveal">
