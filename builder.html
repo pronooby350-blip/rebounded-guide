@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796989029">
+<link rel="stylesheet" href="style.css?v=1796989608">
 </head>
 <body>
 
@@ -174,6 +174,18 @@
         </div>
         <div class="limb-rows"></div>
       </div>
+      <div class="ghosts">
+        <label class="check"><input type="checkbox" class="g-on"> <b>After-images</b> <small>fading ghost copies of the player left behind</small></label>
+        <div class="ghost-row" hidden>
+          <label>Plays on <input class="g-event" list="ev-names" value="Start" maxlength="24"></label>
+          <label>How many <input class="g-count" type="number" min="1" max="20" value="5"></label>
+          <label>Every (s) <input class="g-int" type="number" min="0.01" max="1" step="0.01" value="0.05"></label>
+          <label>Fades in (s) <input class="g-fade" type="number" min="0.05" max="5" step="0.05" value="0.4"></label>
+          <label>Start see-through <input class="g-tr" type="range" min="0" max="0.95" step="0.05" value="0.4"></label>
+          <label>Look <select class="g-mat"><option>Neon</option><option>ForceField</option><option>Glass</option><option>SmoothPlastic</option></select></label>
+          <label>Colour <input type="color" class="g-color" value="#38e1ff"></label>
+        </div>
+      </div>
       <div class="events">
         <div class="adv-head"><span class="label">Animation events <small>camera FOV and shake, played on a marker in your animation</small></span><button type="button" class="ev-add">+ Add event</button></div>
         <div class="ev-rows"></div>
@@ -323,7 +335,7 @@
   </div>
 </div>
 
-<script src="script.js?v=1796989029"></script>
-<script src="builder.js?v=1796989029"></script>
+<script src="script.js?v=1796989608"></script>
+<script src="builder.js?v=1796989608"></script>
 </body>
 </html>

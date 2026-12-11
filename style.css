@@ -564,3 +564,10 @@ input[type=range] { accent-color: var(--cyan); }
 .adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .adv-grid label{display:grid;gap:4px}
 @media (max-width:900px){.limb-row,.ev-row,.adv-grid{grid-template-columns:1fr 1fr}}
+
+/* after-images */
+.ghosts{display:grid;gap:10px}
+.ghost-row{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;padding:12px;border-radius:10px;background:rgba(56,225,255,.05);border:1px solid rgba(56,225,255,.2)}
+.ghost-row label{display:grid;gap:4px;font-size:.8rem;color:#aab3c7}
+.ghost-row input,.ghost-row select{width:100%}
+@media (max-width:900px){.ghost-row{grid-template-columns:1fr 1fr}}

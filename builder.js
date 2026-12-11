@@ -18,7 +18,7 @@ const EXPLAIN = {
 };
 const STARTERS = [
   { name: "MonsterDribble", type: "dribble", key: "1", cd: 5, vfx: ["Ball", "RightLeg"], color: "#ffd23f" },
-  { name: "Roulette", type: "dash", key: "2", cd: 4, vfx: ["HRP"], color: "#ffffff" },
+  { name: "Roulette", type: "dash", key: "2", cd: 4, vfx: ["HRP"], color: "#ffffff", ghosts: "#ffd23f" },
   { name: "SnapShot", type: "curve", key: "3", cd: 10, vfx: ["Ball", "Explosion"], color: "#ffd23f" },
   { name: "MonsterInstinct", type: "dribble", key: "5", cd: 14, vfx: ["HRP"], color: "#ff3d9a" },
 ];
@@ -45,6 +45,8 @@ function addMove(preset = {}) {
   const LEGACY = { HRP: "HumanoidRootPart", Explosion: "Ball" };
   (preset.vfx || []).forEach((v) => { const b = $(`.limb-chips input[value="${LEGACY[v] || v}"]`, card); if (b) b.checked = true; });
   $(".m-path", card).dataset.auto = "1";
+  $(".g-on", card).addEventListener("change", (e) => ($(".ghost-row", card).hidden = !e.target.checked));
+  if (preset.ghosts) { $(".g-on", card).checked = true; $(".ghost-row", card).hidden = false; $(".g-color", card).value = preset.ghosts; }
   $(".limb-chips", card).addEventListener("change", () => syncLimbs(card));
   $(".ev-add", card).onclick = () => { addEvent(card, { name: "Hit", time: 0.35, fov: 85, fovTime: 0.12, hold: 0.3, shake: 3, shakeTime: 0.25 }); refresh(); };
   $(".m-path", card).addEventListener("input", (e) => { e.target.dataset.auto = e.target.value ? "" : "1"; });
@@ -213,6 +215,7 @@ function read() {
     path: $(".m-path", c).value.trim().replace(/^ReplicatedStorage[./]/, "").replace(/\./g, "/"),
     limbs: $$(".limb-row", c).map((r) => ({ limb: r.dataset.limb, mode: $(".l-mode", r).value, count: +$(".l-count", r).value || 20, life: +$(".l-life", r).value || 1.5, event: clean($(".l-event", r).value, "Start") })),
     events: $$(".ev-row", c).map((r) => ({ name: clean($(".e-name", r).value, "Hit"), time: +$(".e-time", r).value || 0, fov: +$(".e-fov", r).value || 0, fovTime: +$(".e-fovt", r).value || 0.15, hold: +$(".e-hold", r).value || 0, shake: +$(".e-shake", r).value || 0, shakeTime: +$(".e-shaket", r).value || 0.3 })),
+    ghosts: $(".g-on", c).checked ? { event: clean($(".g-event", c).value, "Start"), count: +$(".g-count", c).value || 5, interval: +$(".g-int", c).value || 0.05, fade: +$(".g-fade", c).value || 0.4, tr: +$(".g-tr", c).value, mat: $(".g-mat", c).value, color: $(".g-color", c).value } : null,
     iframes: +$(".m-if", c).value || 0,
     iframesDelay: +$(".m-ifd", c).value || 0,
     ballIframes: +$(".m-bif", c).value || 0,
@@ -351,6 +354,20 @@ function studioScript(d) {
         L.push(`\tlimbFx(vfxRoot, ${text(l.limb)}, ${text(l.mode)}, ${l.count}, ${l.life}, ${text(l.event)}, "${m.color}")`);
       });
     }
+    if (m.ghosts) {
+      const g = m.ghosts;
+      L.push("\t-- after-images: fading ghost copies of the player");
+      L.push('\tlocal ghosts = Instance.new("Configuration")');
+      L.push('\tghosts.Name = "Afterimages"');
+      L.push(`\tghosts:SetAttribute("Event", ${text(g.event)})`);
+      L.push(`\tghosts:SetAttribute("Count", ${g.count})`);
+      L.push(`\tghosts:SetAttribute("Interval", ${g.interval})`);
+      L.push(`\tghosts:SetAttribute("Fade", ${g.fade})`);
+      L.push(`\tghosts:SetAttribute("Transparency", ${g.tr})`);
+      L.push(`\tghosts:SetAttribute("Material", "${g.mat}")`);
+      L.push(`\tghosts:SetAttribute("Color", Color3.fromHex("${g.color}"))`);
+      L.push("\tghosts.Parent = m");
+    }
     if (m.events.length) {
       L.push('\tlocal events = Instance.new("Folder")');
       L.push('\tevents.Name = "Events"');
@@ -410,6 +427,7 @@ function tree(d) {
     L.push(`${p}├─ Animation ${m.anim || "(empty)"}`);
     L.push(`${p}├─ SFX/Activate ${m.sound || "(empty)"}`);
     L.push(`${p}├─ VFX → ReplicatedStorage/${m.path}/ ${m.limbs.length ? m.limbs.map((l) => `${l.limb} (${l.mode}, ${l.life}s, on ${l.event})`).join(", ") : "(none)"}`);
+    if (m.ghosts) L.push(`${p}├─ Afterimages (${m.ghosts.count}× on ${m.ghosts.event}, ${m.ghosts.color})`);
     if (m.events.length) L.push(`${p}├─ Events/ ${m.events.map((e) => e.name).join(", ")}`);
     L.push(`${p}└─ move`);
   });
