@@ -4,14 +4,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const SPEED = {
   dash: ["Dash speed", 90], steal: ["Lunge speed", 70], dribble: ["Side-step speed", 60],
-  shot: ["Shot speed", 150], curve: ["Shot speed", 140], predict: ["Predicted shot speed", 140], custom: ["Speed", 50],
+  shot: ["Shot speed", 210], curve: ["Shot speed", 190], predict: ["Predicted shot speed", 140], custom: ["Speed", 50],
 };
 const EXPLAIN = {
   dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
   steal: "Only works without the ball. Lunges forward, then checks the tackle hitbox for 0.35s and takes the ball if the holder is in it. Misses players mid-dribble. Lesson 02.",
   dribble: "Only works with the ball. Side-steps left or right at random and makes you untackleable for 0.5s. Lesson 03.",
   shot: "Plays the animation and kicks on its \"Hit\" event (or after 0.35s if it has none). Aiming higher adds up to 30% power. Works off a loose ball within 20 studs. Lesson 05.",
-  curve: "Kicks on the animation's \"Hit\" event, aims 12° right, then bends back left in the air. Great for going round a keeper. Lesson 05 task.",
+  curve: "Kicks on the animation's \"Hit\" event, aims 20° right, then bends hard back left in the air. Great for going round a keeper. Lesson 05 task.",
   predict: "Like Isagi's Meta Vision. Draws the ball's predicted path and spins a marker where it will land. Ball loose or flying: predicts its real path. You have the ball: predicts a shot where you aim. Best on T.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
@@ -78,7 +78,7 @@ function moveSource(type, flow) {
       break;
     case "curve":
       head = shotHead;
-      body = `\t\tlocal aim = ShotMath.AimFor(ctx, 20)\n\t\tif not aim then\n\t\t\treturn false\n\t\tend\n\t\tlocal dir = ShotMath.Pitch(aim, 2, 25)\n\t\tdir = ShotMath.Turn(dir, -12)\n\t\tlocal speed = ctx.Values.Speed * ctx.Power\n${boost}\t\tctx.Shoot(dir * speed, ShotMath.Curve(dir, 90, 1))\n\t\treturn true`;
+      body = `\t\tlocal aim = ShotMath.AimFor(ctx, 20)\n\t\tif not aim then\n\t\t\treturn false\n\t\tend\n\t\tlocal dir = ShotMath.Pitch(aim, 2, 25)\n\t\tdir = ShotMath.Turn(dir, -20)\n\t\tlocal speed = ctx.Values.Speed * ctx.Power\n${boost}\t\tctx.Shoot(dir * speed, ShotMath.Curve(dir, 200, 1))\n\t\treturn true`;
       break;
     case "predict":
       return PREDICT_SRC;
@@ -314,9 +314,9 @@ function simulate(type, speed, aimDeg, goalDist, flow) {
   const height01 = (ang - minA) / (maxA - minA);
   let v = speed * (flow ? POWER_FLOW : 1) * (type === "shot" ? 1 + height01 * 0.3 : 1);
   const r = (ang * Math.PI) / 180;
-  const turn = type === "curve" ? (-12 * Math.PI) / 180 : 0;   // aim right
+  const turn = type === "curve" ? (-20 * Math.PI) / 180 : 0;   // aim right
   let vx = v * Math.cos(r) * Math.cos(turn), vz = v * Math.cos(r) * Math.sin(turn), vy = v * Math.sin(r);
-  const curve = type === "curve" ? 90 : 0;                       // pushes left
+  const curve = type === "curve" ? 200 : 0;                       // pushes left
   let x = 0, y = 0.5, z = 0, t = 0;
   const pts = [[x, y, z]];
   let cross = null, peak = 0;
