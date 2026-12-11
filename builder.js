@@ -10,8 +10,8 @@ const EXPLAIN = {
   dash: "Pushes you the way you face for 0.25s. Speed = how far. Lesson 01 explains ctx.Dash.",
   steal: "Only works without the ball. Lunges forward, then checks the tackle hitbox for 0.35s and takes the ball if the holder is in it. Misses players mid-dribble. Lesson 02.",
   dribble: "Only works with the ball. Side-steps left or right at random and makes you untackleable for 0.5s. Lesson 03.",
-  shot: "Fires where you aim. Aiming higher adds up to 30% power. If you don't have the ball it shoots a loose ball within 20 studs. Lesson 05.",
-  curve: "Aims 12° right, then bends back left in the air. Great for going round a keeper. Lesson 05 task.",
+  shot: "Plays the animation and kicks on its \"Hit\" event (or after 0.35s if it has none). Aiming higher adds up to 30% power. Works off a loose ball within 20 studs. Lesson 05.",
+  curve: "Kicks on the animation's \"Hit\" event, aims 12° right, then bends back left in the air. Great for going round a keeper. Lesson 05 task.",
   predict: "Like Isagi's Meta Vision. Draws the ball's predicted path and spins a marker where it will land. Ball loose or flying: predicts its real path. You have the ball: predicts a shot where you aim. Best on T.",
   custom: "Makes the folders and an empty Run(ctx). Write your own code in Studio after.",
 };
@@ -229,6 +229,13 @@ function studioScript(d) {
     L.push(`\tnum(m.Values, "Keybind", ${m.key})`);
     L.push(`\tnum(m.Values, "Cooldown", ${m.cd})`);
     L.push(`\tnum(m.Values, "Speed", ${m.speed})`);
+    if (m.type === "shot" || m.type === "curve") {
+      L.push('\tlocal hitWait = m.Values:FindFirstChild("WaitForHit") or Instance.new("BoolValue")');
+      L.push('\thitWait.Name = "WaitForHit"');
+      L.push("\thitWait.Value = true -- kick on the animation's Hit event");
+      L.push("\thitWait.Parent = m.Values");
+      L.push('\tnum(m.Values, "HitTime", 0.35)');
+    }
     if (m.anim) L.push(`\tm.Animation.AnimationId = "${m.anim}"`);
     if (m.sound) L.push(`\tm.SFX.Activate.SoundId = "${m.sound}"`);
     m.vfx.forEach((v) => L.push(`\tburst(m.VFX.${v}, "${m.color}")`));
