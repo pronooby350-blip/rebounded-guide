@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797016001">
-<link rel="stylesheet" href="classic.css?v=1797016001">
+<link rel="stylesheet" href="style.css?v=1797016961">
+<link rel="stylesheet" href="classic.css?v=1797016961">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
     <nav>
       <a href="lessons.html" class="ext">Lessons</a>
       <a href="characters.html" class="ext">Characters</a>
+      <a href="tutorial.html" class="ext">Tutorial</a>
       <a href="#style">Style</a>
       <a href="#moves">Moves</a>
       <a href="#flowset">Flow</a>
@@ -188,8 +189,17 @@
         </div>
       </div>
       <div class="events">
-        <div class="adv-head"><span class="label">Animation events <small>camera FOV and shake, played on a marker in your animation</small></span><button type="button" class="ev-add">+ Add event</button></div>
+        <div class="adv-head"><span class="label">Animation events <small>type the event name from your animation, then add what happens on it. Each event can do many things.</small></span><button type="button" class="ev-add">+ Add event</button></div>
         <div class="ev-rows"></div>
+      </div>
+      <div class="react">
+        <label class="check"><input type="checkbox" class="r-on"> <b>When tackled</b> <small>if someone slides into you during the move, react instead of losing the ball</small></label>
+        <div class="react-row" hidden>
+          <label>Watch for (s) <input class="r-win" type="number" min="0.1" max="3" step="0.05" value="0.6"></label>
+          <label>Then dash <select class="r-dir"><option value="Forward">In front</option><option value="Away">Away from the tackler</option><option value="Left">Left</option><option value="Right">Right</option><option value="Past">Past the tackler</option></select></label>
+          <label>Dash speed <input class="r-speed" type="number" min="20" max="200" value="90"></label>
+          <label>Stun the tackler (s) <small>0 = no punishment</small><input class="r-stun" type="number" min="0" max="5" step="0.1" value="0"></label>
+        </div>
       </div>
       <div class="adv-grid">
         <label>Move i-frames (s) <small>can't be tackled or stolen from</small><input class="m-if" type="number" min="0" max="5" step="0.05" value="0"></label>
@@ -336,7 +346,7 @@
   </div>
 </div>
 
-<script src="script.js?v=1797016001"></script>
-<script src="builder.js?v=1797016001"></script>
+<script src="script.js?v=1797016961"></script>
+<script src="builder.js?v=1797016961"></script>
 </body>
 </html>

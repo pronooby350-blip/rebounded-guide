@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (!sessionStorage.getItem("rb-home")) location.replace("index.html");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebounded — Tutorial</title>
+<link rel="stylesheet" href="style.css?v=1797016961">
+<link rel="stylesheet" href="classic.css?v=1797016961">
+<link rel="stylesheet" href="tutorial.css?v=1797016961">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="index.html"><img src="logo.svg" alt="" class="mark">REBOUNDED</a>
+    <nav>
+      <a href="lessons.html" class="ext">Lessons</a>
+      <a href="builder.html" class="ext">Builder</a>
+      <a href="characters.html" class="ext">Characters</a>
+      <a href="tutorial.html" class="on">Tutorial</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap tut">
+
+<section class="tut-intro">
+  <p class="label">Tutorial · for people who have never coded</p>
+  <h1>Make your first Blue Lock player, start to finish.</h1>
+  <p class="lead">You won't write any code. You'll fill in the gameplay builder, copy one script, paste it into Roblox Studio and play your new character. Go one step at a time. When a step is done, press <b>I did it</b> and the next one opens.</p>
+  <div class="tut-progress"><div class="tut-bar"><i id="tut-fill"></i></div><span id="tut-count">0 / 14</span> <button type="button" id="tut-reset">Start over</button></div>
+  <p class="small">Your progress is saved in this browser, so you can close the page and come back.</p>
+</section>
+
+<ol class="tut-steps" id="tut-steps">
+
+<!-- 1 -->
+<li class="tstep" data-step="1">
+  <h2><span>Step 1</span> Get set up</h2>
+  <p>You need three things before you start:</p>
+  <ul>
+    <li><b>Roblox Studio</b> installed. Get it free from the Roblox website (Create → Start Creating).</li>
+    <li><b>The Rebounded place</b> open in Studio. If you bought the framework, open the place file or the place from your Creations.</li>
+    <li><b>This website</b> open next to Studio. Two windows side by side is easiest.</li>
+  </ul>
+  <div class="see"><b>You should see:</b> Studio open with a football pitch in the middle.</div>
+  <details><summary>Stuck?</summary><p>If Studio asks you to log in, use your normal Roblox account. If the place won't open, make sure you're logged into the account that owns it.</p></details>
+</li>
+
+<!-- 2 -->
+<li class="tstep" data-step="2">
+  <h2><span>Step 2</span> Open the three windows you need</h2>
+  <p>At the top of Studio click the <b>View</b> tab. Click these three buttons so they turn on:</p>
+  <table class="tut-table">
+    <tr><th>Button</th><th>What it's for</th></tr>
+    <tr><td><b>Explorer</b></td><td>Shows everything in your game as a list of folders. You'll use it to find files.</td></tr>
+    <tr><td><b>Output</b></td><td>Studio writes messages here. Green or white = fine. <b>Red = an error</b>, and it tells you where.</td></tr>
+    <tr><td><b>Command Bar</b></td><td>A long thin box at the bottom. You'll paste the builder's script into it.</td></tr>
+  </table>
+  <div class="see"><b>You should see:</b> Explorer on the right, Output at the bottom and the Command Bar under it.</div>
+  <details><summary>Stuck?</summary><p>If a window is missing, click its button again: it toggles on and off. You can drag windows around by their title bars.</p></details>
+</li>
+
+<!-- 3 -->
+<li class="tstep" data-step="3">
+  <h2><span>Step 3</span> Learn the words (2 minutes)</h2>
+  <dl class="words">
+    <dt>Style</dt><dd>A playable character, like Isagi or Bachira. Players pick it in game.</dd>
+    <dt>Move</dt><dd>One ability of that style, on a key: 1, 2, 3, 4, T or Y.</dd>
+    <dt>Cooldown</dt><dd>Seconds before the move can be used again.</dd>
+    <dt>I-frames</dt><dd>A short time where you can't be tackled or have the ball stolen.</dd>
+    <dt>Animation event</dt><dd>A named point inside an animation, like "Hit" on the frame the foot touches the ball. The game can do things right on that frame.</dd>
+    <dt>VFX</dt><dd>Visual effects: particles, trails, glows.</dd>
+    <dt>Flow</dt><dd>The powered-up mode a player enters when the flow bar is full.</dd>
+  </dl>
+  <div class="see"><b>Check yourself:</b> what's the difference between a style and a move? (A style is the character; moves are what it can do.)</div>
+</li>
+
+<!-- 4 -->
+<li class="tstep" data-step="4">
+  <h2><span>Step 4</span> Name your player</h2>
+  <p>Open the <a href="builder.html" target="_blank">gameplay builder</a> in a new tab. In <b>01 — Style</b>:</p>
+  <ol>
+    <li><b>Style name:</b> one word, no spaces, letters only. Example: <code>Kaiser</code>. This becomes the folder name and what you type in chat.</li>
+    <li><b>Title:</b> anything you like. Shown in the game's menus. Example: <i>The Emperor</i>.</li>
+    <li><b>Rarity:</b> pick one from the list.</li>
+    <li><b>Flow name:</b> the text on the flow bar. Example: <i>Kaiser Impact</i>.</li>
+  </ol>
+  <div class="warn"><b>Remember your style name exactly.</b> Capital letters matter: <code>Kaiser</code> and <code>kaiser</code> are different.</div>
+  <div class="see"><b>You should see:</b> the "Studio script" box at the bottom of the builder already has your name in it.</div>
+</li>
+
+<!-- 5 -->
+<li class="tstep" data-step="5">
+  <h2><span>Step 5</span> Clear the example moves</h2>
+  <p>The builder starts with Bachira's moves as an example. Press <b>Remove</b> on each move card until none are left. Then press <b>+ Add move</b> once.</p>
+  <div class="see"><b>You should see:</b> one empty move card called <i>Move1</i>.</div>
+  <details><summary>Stuck?</summary><p>You can have at most 4 move cards. If the Add button is gone, you already have 4.</p></details>
+</li>
+
+<!-- 6 -->
+<li class="tstep" data-step="6">
+  <h2><span>Step 6</span> Make your first move: a dash</h2>
+  <ol>
+    <li><b>Move name:</b> one word, e.g. <code>ImpactDash</code>.</li>
+    <li><b>Type:</b> Dash. The clip above the card shows what a dash looks like in game.</li>
+    <li><b>Key:</b> 1.</li>
+    <li><b>Cooldown:</b> 5.</li>
+    <li><b>Speed:</b> drag the slider. Watch the <b>preview</b> and the <b>rating</b> change. Aim for <i>Fair</i> or <i>Strong</i>.</li>
+    <li><b>Animation id:</b> optional. Paste <code>rbxassetid://104846661673194</code> to use the forward dash animation.</li>
+  </ol>
+  <div class="tip"><b>Tip:</b> if the rating says <i>Too strong</i>, raise the cooldown or lower the speed. That's balancing.</div>
+</li>
+
+<!-- 7 -->
+<li class="tstep" data-step="7">
+  <h2><span>Step 7</span> Add a shot with animation events</h2>
+  <p>Press <b>+ Add move</b>. Set <b>Type</b> to <b>Shot</b>, key <b>2</b>, cooldown <b>10</b>, and the animation id <code>rbxassetid://80235064721483</code> (a direct shot animation).</p>
+  <p>Scroll down to <b>Animation events</b>. A shot already has two events set up for you:</p>
+  <table class="tut-table">
+    <tr><th>When the animation reaches…</th><th>What happens</th></tr>
+    <tr><td><code>Windup</code></td><td>Zoom in (the camera tightens before the kick)</td></tr>
+    <tr><td><code>Hit</code></td><td>Shoot the ball → camera shake → release zoom</td></tr>
+  </table>
+  <p>Try it: on the <b>Hit</b> event, pick <b>Play sound</b> from "Add an action" and paste a sound id. Now the kick has a sound too. Each event can have as many actions as you like, in order.</p>
+  <details><summary>What are "Windup" and "Hit"? How do I put them in my own animation?</summary>
+    <ol>
+      <li>In Studio, open the <b>Animation Editor</b> (Avatar tab) and open your animation.</li>
+      <li>Click the frame where it should happen (e.g. the foot touching the ball).</li>
+      <li>Right-click the timeline → <b>Add Animation Event</b>. Type the name exactly, e.g. <code>Hit</code>.</li>
+      <li>Publish the animation again.</li>
+    </ol>
+    <p>No events in your animation? That's fine. Each event has a <b>Backup time</b>, so it still fires that many seconds after the move starts.</p>
+  </details>
+  <div class="see"><b>You should see:</b> the shot's ball preview with a chain path and a rating like <i>Strong</i>. Change the aim height and distance to see how it flies.</div>
+</li>
+
+<!-- 8 -->
+<li class="tstep" data-step="8">
+  <h2><span>Step 8</span> Give the moves effects (VFX)</h2>
+  <p>In a move card's <b>VFX</b> section:</p>
+  <ol>
+    <li>Tick the <b>limbs</b> the effect should be on, e.g. <b>Right foot</b> and <b>Ball</b> for the shot. You can tick several.</li>
+    <li>For each limb choose <b>Emit</b> (one burst) or <b>Stay on</b> (keeps going), how long it <b>stays</b>, and which event it <b>plays on</b>. Set the Ball to play on <code>Hit</code>.</li>
+    <li>On the dash, turn on <b>After-images</b> for ghost copies behind the player.</li>
+  </ol>
+  <div class="warn">Vfx in script wont look as good if you dont make your own 3d ones. The builder makes simple placeholder particles. Later, open <code>ReplicatedStorage › Skills › YourStyle › YourMove › LimbName</code> and drag your own effects into that folder.</div>
+</li>
+
+<!-- 9 -->
+<li class="tstep" data-step="9">
+  <h2><span>Step 9</span> Protect your player from tackles</h2>
+  <p>Add a third move: Type <b>Dribble</b>, key <b>3</b>. Turn on <b>When tackled</b>:</p>
+  <ul>
+    <li><b>Watch for:</b> 0.6 seconds.</li>
+    <li><b>Then dash:</b> In front.</li>
+    <li><b>Stun the tackler:</b> 1 (or 0 for no punishment).</li>
+  </ul>
+  <p>Now if someone slides into you right after you dribble, you dash in front with the ball instead of losing it.</p>
+  <div class="tip"><b>Tip:</b> any move type can have this, not just dribbles.</div>
+</li>
+
+<!-- 10 -->
+<li class="tstep" data-step="10">
+  <h2><span>Step 10</span> Set up the flow</h2>
+  <p>In <b>03 — Flow</b>, move the sliders: how long flow lasts, how much faster the player runs and how much harder their shots get. Tick <b>Can't be tackled</b> if you want flow to be really strong.</p>
+  <div class="see"><b>You should see:</b> the numbers next to each slider change as you drag.</div>
+</li>
+
+<!-- 11 -->
+<li class="tstep" data-step="11">
+  <h2><span>Step 11</span> Copy the script into Studio</h2>
+  <ol>
+    <li>At the bottom of the builder, make sure the <b>Studio script</b> tab is selected and press <b>Copy</b>.</li>
+    <li>In Studio, click inside the <b>Command Bar</b>.</li>
+    <li>Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and press <kbd>Enter</kbd>.</li>
+  </ol>
+  <div class="see"><b>You should see in Output:</b> <code>Built Kaiser with 3 move(s).</code> In Explorer the new folder is at <code>ReplicatedStorage › BLFramework › Characters › Kaiser</code>.</div>
+  <details><summary>Stuck?</summary>
+    <ul>
+      <li><b>Red text in Output:</b> you probably didn't paste the whole script. Copy it again and paste once.</li>
+      <li><b>Nothing happened:</b> you didn't press Enter, or you clicked outside the Command Bar.</li>
+      <li><b>Made a mistake?</b> Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> once to undo the whole build, fix it in the builder, and paste again. Pasting again also replaces the old version.</li>
+    </ul>
+  </details>
+</li>
+
+<!-- 12 -->
+<li class="tstep" data-step="12">
+  <h2><span>Step 12</span> Add your player to CharactersInfo</h2>
+  <p>This tells the menus your player exists. Skip it and the moves work but the player won't show up in the UI.</p>
+  <ol>
+    <li>In the builder, click the <b>CharactersInfo entry</b> tab and press <b>Copy</b>.</li>
+    <li>In Studio's Explorer, open <code>ReplicatedStorage › Shared</code> and double-click <b>CharactersInfo</b>.</li>
+    <li>Scroll to the very bottom. Click just <b>above the last <code>}</code></b> on its own line.</li>
+    <li>Paste.</li>
+  </ol>
+  <div class="warn"><b>Commas matter.</b> The entry before yours must end with <code>},</code> (a comma after the bracket). If Output shows an error mentioning CharactersInfo, a comma is usually missing.</div>
+</li>
+
+<!-- 13 -->
+<li class="tstep" data-step="13">
+  <h2><span>Step 13</span> Play it</h2>
+  <ol>
+    <li>Press <b>Play</b> (<kbd>F5</kbd>).</li>
+    <li>Open chat and type <code>;style me Kaiser</code> (your style name).</li>
+    <li>Type <code>;ball</code> to get a ball.</li>
+    <li>Press <b>1</b> to dash, <b>2</b> to shoot (aim with your mouse), <b>3</b> to dribble.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> the camera zoom in, the ball fly with a shake on the kick, and your effects on the foot and ball.</div>
+  <details><summary>Something's wrong?</summary>
+    <ul>
+      <li><b>";style" does nothing:</b> your UserId isn't in the <code>ADMINS</code> list, or the name doesn't match exactly (capital letters).</li>
+      <li><b>Two moves fire on one key:</b> two moves have the same key. The builder marks clashing cards in red.</li>
+      <li><b>No animation:</b> the animation must be owned by you or the group that owns the game.</li>
+      <li><b>No effects:</b> check the limb folders exist under <code>ReplicatedStorage › Skills</code>.</li>
+    </ul>
+  </details>
+</li>
+
+<!-- 14 -->
+<li class="tstep" data-step="14">
+  <h2><span>Step 14</span> Save and publish</h2>
+  <p>Stop the test (<kbd>Shift</kbd>+<kbd>F5</kbd>). Then <b>File → Publish to Roblox</b>. That's it: you made a player.</p>
+  <div class="see"><b>Next:</b> swap the placeholder VFX for your own, tune the numbers with the previews, or learn to write moves by hand in the <a href="lessons.html">Ability lessons</a>.</div>
+</li>
+
+</ol>
+
+<div class="tut-done" id="tut-done" hidden>
+  <h2>You finished the tutorial.</h2>
+  <p>Make another player the same way, or open the <a href="characters.html">Character guide</a> to balance your roster.</p>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo"><img src="logo.svg" alt="" class="mark">REBOUNDED</p>
+      <p class="small"><a href="lessons.html">Lessons</a> · <a href="builder.html">Builder</a> · <a href="characters.html">Characters</a> · <a href="tutorial.html">Tutorial</a></p>
+    </div>
+    <div>
+      <p class="label">Credits</p>
+      <p>sul3211 <span class="dim">— Discord @sul3211</span></p>
+      <p>deadinsaid66 <span class="dim">— Discord deadinsaid66</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js?v=1797016961"></script>
+<script>
+(() => {
+  const KEY = "rb-tutorial";
+  const steps = [...document.querySelectorAll(".tstep")];
+  let done = +localStorage.getItem(KEY) || 0;
+  steps.forEach((li, i) => {
+    const b = document.createElement("div");
+    b.className = "tstep-btns";
+    b.innerHTML = '<button type="button" class="t-done">I did it</button><button type="button" class="t-open">Show this step</button>';
+    li.appendChild(b);
+    b.querySelector(".t-done").onclick = () => { done = Math.max(done, i + 1); save(); const n = steps[i + 1]; if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    b.querySelector(".t-open").onclick = () => li.classList.toggle("peek");
+  });
+  function save() { localStorage.setItem(KEY, done); paint(); }
+  function paint() {
+    steps.forEach((li, i) => {
+      li.classList.toggle("is-done", i < done);
+      li.classList.toggle("is-now", i === done);
+      li.classList.toggle("is-later", i > done);
+    });
+    document.getElementById("tut-fill").style.width = (done / steps.length) * 100 + "%";
+    document.getElementById("tut-count").textContent = `${done} / ${steps.length}`;
+    document.getElementById("tut-done").hidden = done < steps.length;
+  }
+  document.getElementById("tut-reset").onclick = () => { done = 0; save(); window.scrollTo(0, 0); };
+  paint();
+})();
+</script>
+</body>
+</html>

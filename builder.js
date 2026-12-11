@@ -48,9 +48,10 @@ function addMove(preset = {}) {
   $(".g-on", card).addEventListener("change", (e) => ($(".ghost-row", card).hidden = !e.target.checked));
   if (preset.ghosts) { $(".g-on", card).checked = true; $(".ghost-row", card).hidden = false; $(".g-color", card).value = preset.ghosts; }
   $(".limb-chips", card).addEventListener("change", () => syncLimbs(card));
-  $(".ev-add", card).onclick = () => { addEvent(card, { name: "Hit", time: 0.35, fov: 85, fovTime: 0.12, hold: 0.3, shake: 3, shakeTime: 0.25 }); refresh(); };
+  $(".ev-add", card).onclick = () => { addEvent(card, { name: "Hit", time: 0.35, actions: [] }); refresh(); };
+  $(".r-on", card).addEventListener("change", (e) => ($(".react-row", card).hidden = !e.target.checked));
   $(".m-path", card).addEventListener("input", (e) => { e.target.dataset.auto = e.target.value ? "" : "1"; });
-  if (type === "shot" || type === "curve") addEvent(card, { name: "Hit", time: 0.35, fov: 85, fovTime: 0.1, hold: 0.35, shake: 4, shakeTime: 0.3 });
+  if (type === "shot" || type === "curve") SHOT_EVENTS.forEach((e) => addEvent(card, e));
   card.dataset.type = type;
   $(".mc-del", card).onclick = () => { card.remove(); refresh(); };
   card.addEventListener("input", (e) => {
@@ -86,20 +87,48 @@ function syncLimbs(card) {
   });
   refresh();
 }
+// ---------- animation events: each event has a list of actions ----------
+const ACTIONS = {
+  Zoom: { label: "Zoom in", fields: [["Fov", "FOV to", 55], ["Time", "Over (s)", 0.15], ["Hold", "Hold (s, 0 = until Release zoom)", 0]] },
+  ReleaseZoom: { label: "Release zoom", fields: [["Time", "Back over (s)", 0.3]] },
+  Shoot: { label: "Shoot the ball", fields: [] },
+  Shake: { label: "Camera shake", fields: [["Strength", "Strength (0-10)", 4], ["Time", "For (s)", 0.3]] },
+  Sound: { label: "Play sound", fields: [["SoundId", "Sound id", ""], ["Volume", "Volume", 1]] },
+  Dash: { label: "Dash", fields: [["Direction", "Direction", "Forward"], ["Speed", "Speed", 80], ["Time", "For (s)", 0.2]] },
+};
+function addAction(evRow, a) {
+  const def = ACTIONS[a.type];
+  const r = document.createElement("div");
+  r.className = "act-row"; r.dataset.type = a.type;
+  r.innerHTML = `<b>${def.label}</b>` + def.fields.map(([k, l, d]) => {
+    const v = a[k] ?? d;
+    if (k === "Direction") return `<label>${l} <select data-k="${k}">${["Forward", "Back", "Left", "Right"].map((o) => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select></label>`;
+    if (k === "SoundId") return `<label>${l} <input data-k="${k}" value="${v}" placeholder="rbxassetid://..." maxlength="40"></label>`;
+    return `<label>${l} <input data-k="${k}" type="number" step="any" value="${v}"></label>`;
+  }).join("") + (def.fields.length ? "" : `<span class="act-note">the ball is kicked on this event</span>`) + `<button type="button" class="act-del" title="Remove action">✕</button>`;
+  $(".act-del", r).onclick = () => { r.parentNode.removeChild(r); refresh(); };
+  $(".acts", evRow).appendChild(r);
+}
 function addEvent(card, e) {
   const r = document.createElement("div");
-  r.className = "ev-row";
-  r.innerHTML = `<label>Event name <input class="e-name" list="ev-names" value="${e.name}" maxlength="24"></label>
-    <label>Backup time (s) <input class="e-time" type="number" min="0" max="5" step="0.05" value="${e.time}"></label>
-    <label>FOV to <input class="e-fov" type="number" min="0" max="120" value="${e.fov}"></label>
-    <label>FOV tween (s) <input class="e-fovt" type="number" min="0.02" max="3" step="0.02" value="${e.fovTime}"></label>
-    <label>Hold (s) <input class="e-hold" type="number" min="0" max="10" step="0.05" value="${e.hold}"></label>
-    <label>Cam shake <input class="e-shake" type="range" min="0" max="10" step="0.5" value="${e.shake}"></label>
-    <label>Shake (s) <input class="e-shaket" type="number" min="0.05" max="3" step="0.05" value="${e.shakeTime}"></label>
-    <button type="button" class="ev-del" title="Remove">✕</button>`;
+  r.className = "ev-block";
+  r.innerHTML = `<div class="ev-top">
+      <label>When the animation reaches <input class="e-name" list="ev-names" value="${e.name}" maxlength="24"></label>
+      <label>Backup time (s) <small>if the event isn't in the animation</small><input class="e-time" type="number" min="0" max="5" step="0.05" value="${e.time}"></label>
+      <button type="button" class="ev-del" title="Remove event">Remove event</button>
+    </div>
+    <div class="acts"></div>
+    <label class="act-add">Add an action: <select class="act-pick"><option value="">choose…</option>${Object.entries(ACTIONS).map(([k, d]) => `<option value="${k}">${d.label}</option>`).join("")}</select></label>`;
   $(".ev-del", r).onclick = () => { r.parentNode.removeChild(r); refresh(); };
+  $(".act-pick", r).addEventListener("change", (ev) => { if (ev.target.value) { addAction(r, { type: ev.target.value }); ev.target.value = ""; refresh(); } });
+  (e.actions || []).forEach((a) => addAction(r, a));
   $(".ev-rows", card).appendChild(r);
 }
+const SHOT_EVENTS = [
+  { name: "Windup", time: 0.1, actions: [{ type: "Zoom", Fov: 55, Time: 0.15, Hold: 0 }] },
+  { name: "Hit", time: 0.35, actions: [{ type: "Shoot" }, { type: "Shake", Strength: 4, Time: 0.3 }, { type: "ReleaseZoom", Time: 0.3 }] },
+];
+
 
 // ---------- move code ----------
 function moveSource(type, flow) {
@@ -201,6 +230,52 @@ function flowSource(iframe) {
   return 'return {\n\tOnStart = function(ctx)\n\t\tctx.Character:SetAttribute("IFrame", true)\n\tend,\n\tOnEnd = function(ctx)\n\t\tctx.Character:SetAttribute("IFrame", nil)\n\tend,\n}';
 }
 
+// ---------- "when tackled" reaction, added to any move's script ----------
+function withReaction(src, r, type) {
+  if (!r || type === "counter") return src;
+  const dir = {
+    Forward: "look",
+    Away: "(ctx.Root.Position - root.Position)",
+    Left: "-ctx.Root.CFrame.RightVector",
+    Right: "ctx.Root.CFrame.RightVector",
+    Past: "(root.Position - ctx.Root.Position)",
+  }[r.dir];
+  const watcher = `-- WHEN TACKLED: for ${r.win}s after the move starts, if someone slides into you,
+-- you dash ${r.dir === "Forward" ? "in front" : r.dir === "Past" ? "past the tackler" : r.dir.toLowerCase()} and keep the ball${r.stun > 0 ? ` and the tackler is stunned for ${r.stun}s` : ""}.
+local function watchTackle(ctx)
+	ctx.IFrames(${r.win})
+	task.spawn(function()
+		local started = os.clock()
+		repeat
+			for _, other in game:GetService("Players"):GetPlayers() do
+				local char = other.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if other ~= ctx.Player and root and char:GetAttribute("Sliding")
+					and (root.Position - ctx.Root.Position).Magnitude <= 8 then
+					local look = ctx.Root.CFrame.LookVector
+					local d = ${dir}
+					d = Vector3.new(d.X, 0, d.Z)
+					if d.Magnitude < 0.01 then
+						d = Vector3.new(look.X, 0, look.Z)
+					end
+					ctx.IFrames(0.5)
+					ctx.Dash(d.Unit, ${r.speed}, 0.25)${r.stun > 0 ? `
+					char:SetAttribute("stunnedUntil", workspace:GetServerTimeNow() + ${r.stun})` : ""}
+					return
+				end
+			end
+			task.wait()
+		until os.clock() - started >= ${r.win}
+	end)
+end
+
+`;
+  // only watch when the move actually went off (no free i-frames from a failed press)
+  const end = src.lastIndexOf("\n\tend,\n}");
+  const body = src.slice(0, end).replace("\tRun = function(ctx)\n", "\tRun = function(ctx)\n\t\tlocal used = (function()\n");
+  return watcher + body + "\n\t\tend)()\n\t\tif used then\n\t\t\twatchTackle(ctx)\n\t\tend\n\t\treturn used\n\tend,\n}";
+}
+
 // ---------- read form ----------
 function read() {
   const moves = $$(".move-card", list).map((c, i) => ({
@@ -214,7 +289,9 @@ function read() {
     sound: assetId($(".m-sound", c).value),
     path: $(".m-path", c).value.trim().replace(/^ReplicatedStorage[./]/, "").replace(/\./g, "/"),
     limbs: $$(".limb-row", c).map((r) => ({ limb: r.dataset.limb, mode: $(".l-mode", r).value, count: +$(".l-count", r).value || 20, life: +$(".l-life", r).value || 1.5, event: clean($(".l-event", r).value, "Start") })),
-    events: $$(".ev-row", c).map((r) => ({ name: clean($(".e-name", r).value, "Hit"), time: +$(".e-time", r).value || 0, fov: +$(".e-fov", r).value || 0, fovTime: +$(".e-fovt", r).value || 0.15, hold: +$(".e-hold", r).value || 0, shake: +$(".e-shake", r).value || 0, shakeTime: +$(".e-shaket", r).value || 0.3 })),
+    events: $$(".ev-block", c).map((r) => ({ name: clean($(".e-name", r).value, "Hit"), time: +$(".e-time", r).value || 0,
+      actions: $$(".act-row", r).map((a) => { const o = { type: a.dataset.type }; $$("[data-k]", a).forEach((i) => (o[i.dataset.k] = i.type === "number" ? +i.value || 0 : i.value)); return o; }) })),
+    react: $(".r-on", c).checked ? { win: +$(".r-win", c).value || 0.6, dir: $(".r-dir", c).value, speed: +$(".r-speed", c).value || 90, stun: +$(".r-stun", c).value || 0 } : null,
     ghosts: $(".g-on", c).checked ? { event: clean($(".g-event", c).value, "Start"), count: +$(".g-count", c).value || 5, interval: +$(".g-int", c).value || 0.05, fade: +$(".g-fade", c).value || 0.4, tr: +$(".g-tr", c).value, mat: $(".g-mat", c).value, color: $(".g-color", c).value } : null,
     iframes: +$(".m-if", c).value || 0,
     iframesDelay: +$(".m-ifd", c).value || 0,
@@ -301,16 +378,19 @@ function studioScript(d) {
   L.push("\tf.Parent = root");
   L.push("end");
   L.push("");
-  L.push("-- camera event: plays for the player doing the move when the animation reaches `name`");
-  L.push("local function camEvent(parent, name, time, fov, fovTime, hold, shake, shakeTime)");
+  L.push("-- an animation event (named like the marker in your animation) with a list of actions");
+  L.push("local function animEvent(parent, name, time, actions)");
   L.push('\tlocal c = Instance.new("Configuration")');
   L.push("\tc.Name = name");
   L.push('\tc:SetAttribute("Time", time) -- backup: plays after this many seconds if the event never fires');
-  L.push('\tc:SetAttribute("Fov", fov)');
-  L.push('\tc:SetAttribute("FovTime", fovTime)');
-  L.push('\tc:SetAttribute("FovHold", hold)');
-  L.push('\tc:SetAttribute("Shake", shake)');
-  L.push('\tc:SetAttribute("ShakeTime", shakeTime)');
+  L.push("\tfor i, a in actions do");
+  L.push('\t\tlocal x = Instance.new("Configuration")');
+  L.push('\t\tx.Name = string.format("%02d_%s", i, a.Type)');
+  L.push("\t\tfor k, v in a do");
+  L.push("\t\t\tx:SetAttribute(k, v)");
+  L.push("\t\tend");
+  L.push("\t\tx.Parent = c");
+  L.push("\tend");
   L.push("\tc.Parent = parent");
   L.push("end");
   L.push("");
@@ -341,6 +421,12 @@ function studioScript(d) {
       L.push("\thitWait.Value = true -- kick on the animation's Hit event");
       L.push("\thitWait.Parent = m.Values");
       L.push('\tnum(m.Values, "HitTime", 0.35)');
+      const shootEv = m.events.find((e) => e.actions.some((a) => a.type === "Shoot"));
+      L.push('\tlocal hitEvent = Instance.new("StringValue")');
+      L.push('\thitEvent.Name = "HitEvent"');
+      L.push(`\thitEvent.Value = ${text(shootEv ? shootEv.name : "Hit")} -- the animation event that kicks the ball`);
+      L.push("\thitEvent.Parent = m.Values");
+      if (shootEv) L.push(`\tm.Values.HitTime.Value = ${shootEv.time || 0.35}`);
     }
     if (m.anim) L.push(`\tm.Animation.AnimationId = "${m.anim}"`);
     if (m.sound) L.push(`\tm.SFX.Activate.SoundId = "${m.sound}"`);
@@ -371,10 +457,13 @@ function studioScript(d) {
     if (m.events.length) {
       L.push('\tlocal events = Instance.new("Folder")');
       L.push('\tevents.Name = "Events"');
-      m.events.forEach((e) => L.push(`\tcamEvent(events, ${text(e.name)}, ${e.time}, ${e.fov}, ${e.fovTime}, ${e.hold}, ${e.shake}, ${e.shakeTime})`));
+      m.events.forEach((e) => {
+        const acts = e.actions.map((a) => "{ " + Object.entries(a).map(([k, v]) => `${k === "type" ? "Type" : k} = ${typeof v === "number" ? v : text(String(v))}`).join(", ") + " }");
+        L.push(`\tanimEvent(events, ${text(e.name)}, ${e.time}, { ${acts.join(", ")} })`);
+      });
       L.push("\tevents.Parent = m");
     }
-    L.push(`\tm.move.Source = [==[\n${moveSource(m.type, m.flow)}\n]==]`);
+    L.push(`\tm.move.Source = [==[\n${withReaction(moveSource(m.type, m.flow), m.react, m.type)}\n]==]`);
     L.push("\tm.Parent = char.Moves");
     L.push("end");
     L.push("");
@@ -428,7 +517,8 @@ function tree(d) {
     L.push(`${p}├─ SFX/Activate ${m.sound || "(empty)"}`);
     L.push(`${p}├─ VFX → ReplicatedStorage/${m.path}/ ${m.limbs.length ? m.limbs.map((l) => `${l.limb} (${l.mode}, ${l.life}s, on ${l.event})`).join(", ") : "(none)"}`);
     if (m.ghosts) L.push(`${p}├─ Afterimages (${m.ghosts.count}× on ${m.ghosts.event}, ${m.ghosts.color})`);
-    if (m.events.length) L.push(`${p}├─ Events/ ${m.events.map((e) => e.name).join(", ")}`);
+    m.events.forEach((e) => L.push(`${p}├─ on "${e.name}": ${e.actions.length ? e.actions.map((a) => ACTIONS[a.type].label).join(" → ") : "(nothing yet)"}`));
+    if (m.react) L.push(`${p}├─ when tackled: dash ${m.react.dir}${m.react.stun ? `, stun ${m.react.stun}s` : ""}`);
     L.push(`${p}└─ move`);
   });
   const f = d.flow;

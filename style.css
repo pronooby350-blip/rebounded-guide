@@ -571,3 +571,17 @@ input[type=range] { accent-color: var(--cyan); }
 .ghost-row label{display:grid;gap:4px;font-size:.8rem;color:#aab3c7}
 .ghost-row input,.ghost-row select{width:100%}
 @media (max-width:900px){.ghost-row{grid-template-columns:1fr 1fr}}
+
+/* event blocks with actions + tackle reaction */
+.ev-block{border:1px solid #b9b19c;background:#fffdf6;padding:12px;display:grid;gap:10px}
+.ev-top{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end}
+.ev-top label,.act-row label,.react-row label,.act-add{display:grid;gap:4px;font-size:14px}
+.acts{display:grid;gap:6px;padding-left:14px;border-left:3px solid #cfc8b6}
+.act-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:8px;background:#f6f2e6;border:1px solid #ddd5c0}
+.act-row b{min-width:120px;align-self:center}
+.act-row label{width:130px}
+.act-note{font-style:italic;color:#6b665a;align-self:center}
+.act-add{grid-template-columns:auto 220px;align-items:center}
+.react{display:grid;gap:10px}
+.react-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;padding:12px;border:1px solid #b9b19c;background:#fffdf6}
+@media (max-width:900px){.ev-top,.react-row{grid-template-columns:1fr}}
