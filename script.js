@@ -124,6 +124,9 @@ if (B("b-type")) {
 // Shot tuner: a simple arc preview.
 if (B("t-canvas")) {
   const cv = B("t-canvas"), g = cv.getContext("2d");
+  const EMBLEM = new Image();
+  EMBLEM.src = "images/ball-emblem.png";
+  EMBLEM.onload = () => tune();
   const GRAVITY = 196.2 * 0.6;
   function tune() {
     const speed = +B("t-speed").value, ang = +B("t-angle").value, pow = +B("t-power").value, cd = +B("t-cd").value;
@@ -142,18 +145,32 @@ if (B("t-canvas")) {
     B("t-rate").textContent = score > 4 ? "Too strong" : score > 1 ? "Strong" : score > -1.5 ? "Fair" : "Weak";
 
     g.clearRect(0, 0, cv.width, cv.height);
-    g.strokeStyle = "#2e2e2e"; g.lineWidth = 1;
+    g.strokeStyle = "#b9b19c"; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, 200.5); g.lineTo(cv.width, 200.5); g.stroke();
     const scale = Math.min((cv.width - 40) / Math.max(dist, 1), 180 / Math.max(peak, 1), 1.4);
-    g.strokeStyle = "#ededed"; g.lineWidth = 2; g.setLineDash([6, 6]);
-    g.beginPath();
+    const pts = [];
     for (let i = 0; i <= 60; i++) {
       const tt = (t * i) / 60;
-      const x = 20 + vx * tt * scale, y = 200 - Math.max(vy * tt - 0.5 * GRAVITY * tt * tt, 0) * scale;
-      i ? g.lineTo(x, y) : g.moveTo(x, y);
+      pts.push([20 + vx * tt * scale, 200 - Math.max(vy * tt - 0.5 * GRAVITY * tt * tt, 0) * scale]);
     }
-    g.stroke(); g.setLineDash([]);
-    g.fillStyle = "#ededed"; g.beginPath(); g.arc(20, 196, 5, 0, Math.PI * 2); g.fill();
+    // chain along the path
+    let d = 5, si = 1, acc = 0, k = 0;
+    const segLen = (i) => Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const total = pts.slice(1).reduce((s2, _, i) => s2 + segLen(i + 1), 0);
+    g.strokeStyle = "#1c3f8f"; g.lineWidth = 2;
+    while (d < total) {
+      while (si < pts.length - 1 && acc + segLen(si) < d) { acc += segLen(si); si++; }
+      const L = segLen(si) || 1, f = (d - acc) / L;
+      const x = pts[si - 1][0] + (pts[si][0] - pts[si - 1][0]) * f, y = pts[si - 1][1] + (pts[si][1] - pts[si - 1][1]) * f;
+      const ang = Math.atan2(pts[si][1] - pts[si - 1][1], pts[si][0] - pts[si - 1][0]);
+      g.beginPath();
+      if (k % 2 === 0) g.ellipse(x, y, 6, 3.4, ang, 0, Math.PI * 2);
+      else { g.moveTo(x - Math.cos(ang) * 5.5, y - Math.sin(ang) * 5.5); g.lineTo(x + Math.cos(ang) * 5.5, y + Math.sin(ang) * 5.5); }
+      g.stroke();
+      d += 9.5; k++;
+    }
+    const end = pts[pts.length - 1];
+    if (EMBLEM.complete && EMBLEM.naturalWidth) g.drawImage(EMBLEM, end[0] - 12, end[1] - 24, 24, 24 * EMBLEM.naturalHeight / EMBLEM.naturalWidth);
   }
   ["t-speed", "t-angle", "t-power", "t-cd"].forEach((id) => B(id).addEventListener("input", tune));
   tune();

@@ -160,3 +160,6 @@ label { font-size: 14px !important; }
 
 /* drop the pitch-line decoration */
 .pitch::before, .pitch::after { display: none !important; }
+
+/* rating badge: darker text so it reads on paper */
+.mp-rate { filter: brightness(.6) saturate(1.3); }

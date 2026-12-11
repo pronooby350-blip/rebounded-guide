@@ -509,37 +509,84 @@ function drawPreview(card, type) {
   const pad = 34, half = H / 2, maxX = goal + 20;
   const sx = (x) => pad + (x / maxX) * (W - pad * 2);
   const panel = (y0, title) => {
-    g.fillStyle = "#0a1222"; g.fillRect(pad - 10, y0 + 8, W - pad * 2 + 20, half - 16);
-    g.fillStyle = "#7f8aa3"; g.font = "600 13px JetBrains Mono, monospace"; g.fillText(title, pad, y0 + 30);
+    g.fillStyle = "#fbf8ef"; g.fillRect(pad - 10, y0 + 8, W - pad * 2 + 20, half - 16);
+    g.strokeStyle = "#cfc8b6"; g.lineWidth = 1; g.strokeRect(pad - 10.5, y0 + 8.5, W - pad * 2 + 20, half - 16);
+    g.fillStyle = "#6b665a"; g.font = "italic 15px Georgia, serif"; g.fillText(title, pad, y0 + 30);
   };
   // SIDE VIEW
-  panel(0, "SIDE VIEW");
+  panel(0, "Side view");
   const groundY = half - 26, hs = Math.min((half - 70) / Math.max(sim.peak, GOAL_H + 2), 9);
-  g.strokeStyle = "#1f2a40"; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, groundY); g.lineTo(W - pad, groundY); g.stroke();
-  g.strokeStyle = "#eef3ff"; g.lineWidth = 3;
+  g.strokeStyle = "#b9b19c"; g.lineWidth = 1; g.beginPath(); g.moveTo(pad, groundY); g.lineTo(W - pad, groundY); g.stroke();
+  g.strokeStyle = "#1d1c19"; g.lineWidth = 3;
   g.beginPath(); g.moveTo(sx(goal), groundY); g.lineTo(sx(goal), groundY - GOAL_H * hs); g.lineTo(sx(goal) + 18, groundY - GOAL_H * hs); g.stroke();
   // TOP VIEW
-  panel(half, "TOP VIEW");
+  panel(half, "Top view");
   const midZ = half + half / 2 + 6, zs = Math.min((half / 2 - 30) / Math.max(GOAL_W + 4, sim.bend + 4, ...sim.pts.map((p) => Math.abs(p[2]) + 2)), 6);
-  g.strokeStyle = "#1f2a40"; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(pad, midZ); g.lineTo(W - pad, midZ); g.stroke(); g.setLineDash([]);
-  g.strokeStyle = "#eef3ff"; g.lineWidth = 3;
+  g.strokeStyle = "#cfc8b6"; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(pad, midZ); g.lineTo(W - pad, midZ); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = "#1d1c19"; g.lineWidth = 3;
   g.beginPath(); g.moveTo(sx(goal), midZ - GOAL_W * zs); g.lineTo(sx(goal), midZ + GOAL_W * zs); g.stroke();
-  g.fillStyle = "#eef3ff"; [-1, 1].forEach((s) => g.fillRect(sx(goal) - 3, midZ + s * GOAL_W * zs - 3, 6, 6));
+  g.fillStyle = "#1d1c19"; [-1, 1].forEach((s) => g.fillRect(sx(goal) - 3, midZ + s * GOAL_W * zs - 3, 6, 6));
   // paths
-  const grad = g.createLinearGradient(pad, 0, W - pad, 0); grad.addColorStop(0, "#2f6bff"); grad.addColorStop(1, col);
-  g.strokeStyle = grad; g.lineWidth = 2.5; g.shadowColor = col; g.shadowBlur = 10;
-  g.beginPath(); sim.pts.forEach((p, i) => { const X = sx(p[0]), Y = groundY - p[1] * hs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
-  g.beginPath(); sim.pts.forEach((p, i) => { const X = sx(p[0]), Y = midZ - p[2] * zs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
-  g.shadowBlur = 0;
-  // ball + player markers
-  g.fillStyle = "#eef3ff";
-  [[groundY - 0.5 * hs], [midZ]].forEach(([Y]) => { g.beginPath(); g.arc(sx(0), Y, 5, 0, 7); g.fill(); });
-  if (sim.cross) {
-    g.fillStyle = col;
-    g.beginPath(); g.arc(sx(goal), groundY - sim.cross.y * hs, 6, 0, 7); g.fill();
-    g.beginPath(); g.arc(sx(goal), midZ - sim.cross.z * zs, 6, 0, 7); g.fill();
+  drawChain(g, sim.pts.map((p) => [sx(p[0]), groundY - p[1] * hs]), col);
+  drawChain(g, sim.pts.map((p) => [sx(p[0]), midZ - p[2] * zs]), col);
+  // ball where it starts and where it ends up
+  const lastS = sim.pts[sim.pts.length - 1];
+  const endSide = sim.cross ? [sx(goal), groundY - sim.cross.y * hs] : [sx(lastS[0]), groundY - lastS[1] * hs];
+  const endTop = sim.cross ? [sx(goal), midZ - sim.cross.z * zs] : [sx(lastS[0]), midZ - lastS[2] * zs];
+  drawBall(g, endSide[0], endSide[1], 18);
+  drawBall(g, endTop[0], endTop[1], 18);
+}
+
+
+// ---------- preview drawing: emblem ball + chain path ----------
+const EMBLEM = new Image();
+EMBLEM.src = "images/ball-emblem.png";
+EMBLEM.onload = () => typeof refresh === "function" && refresh();
+function drawBall(g, x, y, r = 12) {
+  if (EMBLEM.complete && EMBLEM.naturalWidth) {
+    const w = r * 2, h = w * (EMBLEM.naturalHeight / EMBLEM.naturalWidth);
+    g.drawImage(EMBLEM, x - w / 2, y - h / 2, w, h);
+  } else {
+    g.fillStyle = "#0d3482"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
 }
+// darker version of a colour so it reads on paper
+function inkOf(c) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c || "");
+  if (!m) return "#3a372f";
+  const n = parseInt(m[1], 16), f = 0.55;
+  return `rgb(${((n >> 16) & 255) * f | 0},${((n >> 8) & 255) * f | 0},${(n & 255) * f | 0})`;
+}
+// draws a chain of links along a list of [x, y] points
+function drawChain(g, pts, color, link = 16) {
+  color = inkOf(color);
+  if (pts.length < 2) return;
+  const seg = [];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+    seg.push([ax, ay, bx, by, Math.hypot(bx - ax, by - ay)]);
+  }
+  const total = seg.reduce((t, q) => t + q[4], 0);
+  let d = link / 2, k = 0, si = 0, acc = 0;
+  g.save();
+  g.lineWidth = 3; g.strokeStyle = color; g.lineCap = "round";
+  while (d < total) {
+    while (si < seg.length - 1 && acc + seg[si][4] < d) { acc += seg[si][4]; si++; }
+    const [ax, ay, bx, by, len] = seg[si];
+    const t = len ? (d - acc) / len : 0;
+    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t, ang = Math.atan2(by - ay, bx - ax);
+    g.beginPath();
+    if (k % 2 === 0) g.ellipse(x, y, link * 0.62, link * 0.34, ang, 0, 7);
+    else { g.moveTo(x - Math.cos(ang) * link * 0.55, y - Math.sin(ang) * link * 0.55); g.lineTo(x + Math.cos(ang) * link * 0.55, y + Math.sin(ang) * link * 0.55); }
+    g.stroke();
+    d += link * 0.92; k++;
+  }
+  g.restore();
+}
+const quadPts = (x0, y0, cx, cy, x1, y1, n = 40) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n, u = 1 - t;
+  return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+});
 
 // ---------- in-game clips ----------
 // Record PreviewWebsite in Studio and save the clips as videos/<file>.mp4
@@ -615,51 +662,50 @@ function drawMovePreview(card, type) {
 
   const cv = $(".m-cv", card), g = cv.getContext("2d"), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
-  g.fillStyle = "#0a1222"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#7f8aa3"; g.font = "600 13px JetBrains Mono, monospace"; g.fillText(type === "predict" ? "SIDE VIEW" : "TOP VIEW", 24, 30);
+  g.fillStyle = "#fbf8ef"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#6b665a"; g.font = "italic 15px Georgia, serif"; g.fillText(type === "predict" ? "Side view" : "Top view", 24, 30);
   // grid
-  g.strokeStyle = "#141c2c"; g.lineWidth = 1;
+  g.strokeStyle = "#ece6d6"; g.lineWidth = 1;
   for (let x = 0; x < W; x += 45) { g.beginPath(); g.moveTo(x + .5, 44); g.lineTo(x + .5, H - 10); g.stroke(); }
   const scale = 9, ox = 90, oy = H / 2 + 10;
-  const player = (x, y, a = 1) => { g.globalAlpha = a; g.fillStyle = "#eef3ff"; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const player = (x, y, a = 1) => { g.globalAlpha = a; g.fillStyle = "#1d1c19"; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.globalAlpha = 1; };
   const glow = (c) => { g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 12; g.lineWidth = 3; };
 
   if (type === "dash") {
     const ex = ox + dist * scale;
-    glow(col); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, oy); g.stroke(); g.shadowBlur = 0;
+    drawChain(g, [[ox, oy], [ex, oy]], col);
     for (let i = 1; i < 4; i++) player(ox + (ex - ox) * (i / 4), oy, 0.15 * i);
     player(ox, oy, .35); player(ex, oy);
   } else if (type === "dribble" || type === "counter") {
     const side = dist * scale;
-    g.setLineDash([6, 6]); g.strokeStyle = "#2f3d5c"; g.beginPath(); g.arc(ox + 120, oy, 40, 0, 7); g.stroke(); g.setLineDash([]);
-    g.fillStyle = "#7f8aa3"; g.fillText("defender", ox + 92, oy + 62);
-    glow(col); g.beginPath(); g.moveTo(ox + 120, oy); g.quadraticCurveTo(ox + 120 + side * 0.2, oy - side * 0.6, ox + 120 + side * .1, oy - side); g.stroke(); g.shadowBlur = 0;
+    g.setLineDash([6, 6]); g.strokeStyle = "#b9b19c"; g.beginPath(); g.arc(ox + 120, oy, 40, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#6b665a"; g.fillText("defender", ox + 92, oy + 62);
+    drawChain(g, quadPts(ox + 120, oy, ox + 120 + side * 0.2, oy - side * 0.6, ox + 120 + side * .1, oy - side), col);
     player(ox + 120, oy, .3); player(ox + 120 + side * .1, oy - side);
-    g.fillStyle = "#eef3ff"; g.beginPath(); g.arc(ox + 140 + side * .1, oy - side, 5, 0, 7); g.fill();
-    g.strokeStyle = col; g.globalAlpha = .4; g.lineWidth = 2; g.beginPath(); g.arc(ox + 120 + side * .1, oy - side, 20, 0, 7); g.stroke(); g.globalAlpha = 1;
+    drawBall(g, ox + 152 + side * .1, oy - side, 20);
   } else if (type === "steal") {
     const ex = ox + dist * scale;
-    glow(col); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, oy); g.stroke(); g.shadowBlur = 0;
-    g.fillStyle = "rgba(47,107,255,.18)"; g.strokeStyle = col; g.lineWidth = 1.5;
+    drawChain(g, [[ox, oy], [ex, oy]], col);
+    g.fillStyle = "rgba(28,63,143,.1)"; g.strokeStyle = col; g.lineWidth = 1.5;
     g.fillRect(ex, oy - 2 * scale, 4 * scale, 4 * scale); g.strokeRect(ex, oy - 2 * scale, 4 * scale, 4 * scale);
-    g.fillStyle = "#7f8aa3"; g.fillText("tackle hitbox", ex, oy - 2 * scale - 10);
+    g.fillStyle = "#6b665a"; g.fillText("tackle hitbox", ex, oy - 2 * scale - 10);
     player(ox, oy, .35); player(ex, oy);
-    g.fillStyle = "#ff3d9a"; g.beginPath(); g.arc(ex + 2 * scale, oy, 10, 0, 7); g.fill();
-    g.fillStyle = "#7f8aa3"; g.fillText("ball holder", ex + 2 * scale - 34, oy + 30);
+    drawBall(g, ex + 2 * scale, oy, 20);
+    g.fillStyle = "#6b665a"; g.fillText("ball holder", ex + 2 * scale - 34, oy + 30);
   } else if (type === "predict") {
     const gy = H - 50, v = speed, r = (12 * Math.PI) / 180, gr = 196.2;
     const vx = v * Math.cos(r), vy = v * Math.sin(r), tt = (2 * vy) / gr, land = vx * tt;
     const k = Math.min((W - 180) / Math.max(land, 1), 6);
-    g.strokeStyle = "#1f2a40"; g.beginPath(); g.moveTo(40, gy); g.lineTo(W - 40, gy); g.stroke();
-    g.strokeStyle = "#38e1ff"; g.shadowColor = "#38e1ff"; g.shadowBlur = 10; g.lineWidth = 3; g.setLineDash([2, 9]); g.lineCap = "round";
-    g.beginPath();
-    for (let i = 0; i <= 50; i++) { const t = (tt * i) / 50; const x = 60 + vx * t * k, y = gy - (vy * t - 0.5 * gr * t * t) * k; i ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.stroke(); g.setLineDash([]); g.shadowBlur = 0; g.lineCap = "butt";
+    g.strokeStyle = "#b9b19c"; g.beginPath(); g.moveTo(40, gy); g.lineTo(W - 40, gy); g.stroke();
+    const arc = Array.from({ length: 51 }, (_, i) => { const t = (tt * i) / 50; return [60 + vx * t * k, gy - (vy * t - 0.5 * gr * t * t) * k]; });
+    drawChain(g, arc, "#1c3f8f");
+    const mid = arc[18];
+    drawBall(g, mid[0], mid[1], 20);
     const lx = 60 + land * k;
-    g.strokeStyle = "#38e1ff"; g.lineWidth = 2;
+    g.strokeStyle = "#1c3f8f"; g.lineWidth = 2;
     g.beginPath(); g.ellipse(lx, gy, 34, 8, 0, 0, 7); g.stroke();
     g.beginPath(); g.ellipse(lx, gy, 18, 4, 0, 0, 7); g.stroke();
-    g.fillStyle = "#7f8aa3"; g.fillText("landing marker", lx - 52, gy + 30);
+    g.fillStyle = "#6b665a"; g.fillText("landing marker", lx - 52, gy + 30);
     player(60, gy - 11);
   }
 }
