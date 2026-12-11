@@ -35,11 +35,12 @@
     <a class="btn" href="#style">Start building</a>
   </div>
   <div class="hero-card">
-    <div class="card-top"><span class="label">How</span><span class="label">3 steps</span></div>
+    <div class="card-top"><span class="label">How</span><span class="label">4 steps</span></div>
     <ol class="toc">
       <li><a href="#style"><span>01</span>Fill it in</a></li>
       <li><a href="#output"><span>02</span>Copy script</a></li>
       <li><a href="#paste"><span>03</span>Paste in Studio</a></li>
+      <li><a href="#paste"><span>04</span>Add CharactersInfo</a></li>
     </ol>
   </div>
 </section>
@@ -142,7 +143,7 @@
   <h2 class="reveal">Copy this</h2>
   <div class="out-tabs reveal">
     <button class="tab on" data-tab="o-studio">Studio script</button>
-    <button class="tab" data-tab="o-info">CharactersInfo entry</button>
+    <button class="tab" data-tab="o-info">CharactersInfo entry <em>also needed</em></button>
     <button class="tab" data-tab="o-tree">What gets made</button>
   </div>
   <div class="out reveal">
@@ -180,19 +181,43 @@
 <section id="paste" class="wrap block">
   <p class="label reveal">05 — In Studio</p>
   <h2 class="reveal">Paste it</h2>
-  <div class="steps">
+  <div class="steps five">
     <div class="step reveal"><span>1</span><h3>Open</h3><p>In Studio: <b>View → Command Bar</b>.</p></div>
-    <div class="step reveal"><span>2</span><h3>Paste</h3><p>Paste the Studio script into the bar and press <b>Enter</b>.</p></div>
-    <div class="step reveal"><span>3</span><h3>Check</h3><p>Output says <code>Built Bachira</code>. The folder is in <code>BLFramework › Characters</code>.</p></div>
-    <div class="step reveal"><span>4</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys.</p></div>
+    <div class="step reveal"><span>2</span><h3>Paste</h3><p>Copy the <b>Studio script</b> tab, paste it into the bar, press <b>Enter</b>.</p></div>
+    <div class="step reveal hl"><span>3</span><h3>CharactersInfo</h3><p>Copy the <b>CharactersInfo entry</b> tab and paste it into <code>Shared.CharactersInfo</code>.</p></div>
+    <div class="step reveal"><span>4</span><h3>Check</h3><p>Output says <code>Built Bachira</code>. The folder is in <code>BLFramework › Characters</code>.</p></div>
+    <div class="step reveal"><span>5</span><h3>Play</h3><p>Press Play, type <code>;bachira</code>, <code>;ball</code>, then your keys.</p></div>
   </div>
+
+  <div class="must reveal">
+    <p class="label">Don't skip step 3</p>
+    <h3>Add it to CharactersInfo</h3>
+    <p>The Studio script builds the moves. <b>CharactersInfo</b> is what players see: the style's title, rarity, flow name and the move names on the hotbar. Without it the style works but shows up blank or as Isagi.</p>
+    <ol class="process">
+      <li>In Explorer open <code>ReplicatedStorage › Shared › CharactersInfo</code>.</li>
+      <li>Find the last character entry, e.g. the one ending <code>},</code> after <code>Sae = { ... }</code>.</li>
+      <li>Paste your entry on the next line, <b>inside</b> the big table (before the final <code>}</code> / <code>return</code>).</li>
+      <li>Check every entry ends with <code>},</code>. A missing comma breaks the whole hotbar.</li>
+    </ol>
+<pre class="code"><code>local CharactersInfo = {
+	Isagi = { ... },
+	Sae = { ... },
+
+	-- paste here
+	Bachira = {
+		Name = "The Monster Dribbler",
+		...
+	},
+}</code></pre>
+  </div>
+
   <div class="tip reveal">
     <b>Not working?</b>
-    <p>Red text in Output? Make sure <code>BLFramework.Templates</code> still exists, the script uses it. Move does nothing? Check you have the ball for dribbles and shots, and that no other move uses the same key.</p>
+    <p>Red text in Output? Make sure <code>BLFramework.Templates</code> still exists, the script uses it. Hotbar blank? CharactersInfo has a missing <code>,</code> or <code>}</code>: Output names the line. Move does nothing? Dribbles and shots need the ball, and no two moves can share a key.</p>
   </div>
   <div class="note reveal">
     <p class="label">Good to know</p>
-    <p>Running it again replaces that character, so you can tweak and re-paste. Add the CharactersInfo entry to <code>Shared.CharactersInfo</code> if you also want the style on the live hotbar. Ctrl+Z in Studio undoes it.</p>
+    <p>Running the Studio script again replaces that character, so you can tweak and re-paste. Ctrl+Z in Studio undoes it. If you rename the style, rename its CharactersInfo entry too.</p>
   </div>
 </section>
 
